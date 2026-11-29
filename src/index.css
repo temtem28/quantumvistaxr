@@ -1,111 +1,121 @@
+/* Layout: map stage, dark glass overlays, timeline controls docked below (from the prototype). */
 :root {
-  --text: #6b6375;
-  --text-h: #08060d;
-  --bg: #fff;
-  --border: #e5e4e7;
-  --code-bg: #f4f3ec;
-  --accent: #aa3bff;
-  --accent-bg: rgba(170, 59, 255, 0.1);
-  --accent-border: rgba(170, 59, 255, 0.5);
-  --social-bg: rgba(244, 243, 236, 0.5);
-  --shadow:
-    rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
-
-  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --mono: ui-monospace, Consolas, monospace;
-
-  font: 18px/145% var(--sans);
-  letter-spacing: 0.18px;
-  color-scheme: light dark;
-  color: var(--text);
-  background: var(--bg);
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-
-  @media (max-width: 1024px) {
-    font-size: 16px;
-  }
+  --ink: #0e1620; --ground: #e4e8e3;
+  --glass: rgba(14, 22, 32, .9); --line: rgba(255, 255, 255, .14);
+  --text: #f4f7fa; --muted: #a9b6c3;
+  --built: #22b573; --uc: #13a6bc; --tba: #f2a31b; --ann: #8b97a8; --flag: #ef5461;
+  --display: 'Bricolage Grotesque', system-ui, sans-serif; --body: 'Figtree', system-ui, sans-serif;
+  color-scheme: dark;
 }
+* { box-sizing: border-box; margin: 0; padding: 0 }
+html, body, #root { height: 100% }
+body { background: var(--ink); color: var(--text); font: 400 14px/1.4 var(--body); overflow: hidden }
+button { font: inherit; color: inherit; cursor: pointer }
+a { color: #7fd6e3 }
+button:focus-visible, input:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px solid #fff; outline-offset: 2px }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --text: #9ca3af;
-    --text-h: #f3f4f6;
-    --bg: #16171d;
-    --border: #2e303a;
-    --code-bg: #1f2028;
-    --accent: #c084fc;
-    --accent-bg: rgba(192, 132, 252, 0.15);
-    --accent-border: rgba(192, 132, 252, 0.5);
-    --social-bg: rgba(47, 48, 58, 0.5);
-    --shadow:
-      rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
-  }
+#app { height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr) auto }
+header { padding: max(10px, env(safe-area-inset-top)) 16px 8px; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px }
+h1 { font: 700 18px/1.1 var(--display); letter-spacing: -.01em }
+.tag { font-size: 12px; color: var(--muted) }
+.boot { padding: 24px 16px; color: var(--muted) }
+.boot.err, .err { color: #ff9aa3 }
 
-  #social .button-icon {
-    filter: invert(1) brightness(2);
-  }
-}
+#stage { position: relative; min-height: 0; background: var(--ground); overflow: hidden }
+.map { position: absolute !important; inset: 0; width: 100%; height: 100% }
+.glass { background: var(--glass); border: 1px solid var(--line); border-radius: 14px; backdrop-filter: blur(8px) }
+.map-error { position: absolute; left: 10px; right: 10px; top: 80px; padding: 10px 12px }
+#summary { position: absolute; left: 10px; top: 10px; padding: 8px 12px; max-width: calc(100% - 66px); pointer-events: none }
+#summary .yr { font: 700 24px/1 var(--display); letter-spacing: -.02em }
+#summary .counts { display: flex; flex-wrap: wrap; gap: 2px 10px; margin-top: 4px; font-size: 12px; color: var(--muted) }
+.dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; flex: none }
 
-#root {
-  width: 1126px;
-  max-width: 100%;
-  margin: 0 auto;
-  text-align: center;
-  border-inline: 1px solid var(--border);
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
-  box-sizing: border-box;
-}
+/* map pills (MapLibre HTML markers) */
+.map-pill { display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px; border-radius: 99px; border: 1.5px solid rgba(255,255,255,.9);
+  background: var(--c); color: #06121a; font: 600 11px/16px var(--body); white-space: nowrap; box-shadow: 0 1px 3px rgba(0,0,0,.3) }
+.map-pill .flag { display: inline-grid; place-items: center; width: 15px; height: 15px; margin-right: -5px; border-radius: 50%; background: var(--flag); color: #fff; font-size: 10px }
+.map-pill.is-selected { outline: 2px solid #fff; transform: scale(1.15); z-index: 2 }
 
-body {
-  margin: 0;
-}
+/* project card */
+.card { position: absolute; left: 8px; right: 8px; bottom: 8px; max-height: 62%; overflow: auto; padding: 14px 14px 12px; overscroll-behavior: contain; z-index: 3 }
+.card .x { position: absolute; right: 8px; top: 8px; width: 36px; height: 36px; border-radius: 10px; background: transparent; border: 1px solid var(--line); font-size: 20px }
+.card h2 { font: 700 19px/1.15 var(--display); margin: 8px 40px 2px 0 }
+.card .sub { font-size: 12px; color: var(--muted) }
+.pills { display: flex; flex-wrap: wrap; gap: 6px; margin-right: 40px }
+.pill { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 99px; font-size: 12px; font-weight: 600; color: #06121a }
+.pill.sponsored { background: #f5d76e }
+.pill.unverified { background: transparent; color: var(--text); border: 1px dashed var(--muted) }
+.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 12px 0 }
+.stats div { background: rgba(255,255,255,.06); border-radius: 10px; padding: 7px 9px; min-width: 0 }
+.stats .wide { grid-column: span 3 } .stats .full { grid-column: 1 / -1 }
+@media (min-width: 420px) { .stats .wide { grid-column: span 1 } }
+.stats dt { font-size: 11px; color: var(--muted) }
+.stats dd { font: 600 15px/1.2 var(--body); font-variant-numeric: tabular-nums; overflow-wrap: anywhere }
+.stats dd.small { font-size: 13px; font-weight: 500 }
+.nc { font-size: 12px; font-weight: 500; color: var(--muted); font-style: italic }
+.note { display: flex; gap: 8px; font-size: 13px; padding: 8px 10px; border-radius: 10px; background: rgba(255,255,255,.06); margin-bottom: 8px }
+.note.warn { background: rgba(239,84,97,.18) } .note.ok { background: rgba(34,181,115,.14) }
+.tour { display: flex; width: 100%; text-align: left; align-items: center; gap: 10px; border: 1px dashed rgba(255,255,255,.3); background: transparent; border-radius: 10px; padding: 9px 10px; font-size: 13px; margin-bottom: 8px }
+.tour .play { width: 30px; height: 30px; border-radius: 50%; background: #5b6776; display: grid; place-items: center; flex: none }
+.tour-embed { aspect-ratio: 16/10; margin-bottom: 8px; border-radius: 10px; overflow: hidden; background: #000 }
+.tour-embed iframe { width: 100%; height: 100%; border: 0 }
+.near, .notes { font-size: 12px; color: var(--muted); margin-bottom: 8px }
+.sources { font-size: 12px; margin-bottom: 10px }
+.sources summary { cursor: pointer; color: var(--muted); padding: 4px 0 }
+.sources ul { padding-left: 18px; margin: 4px 0 } .sources li { margin: 3px 0 } .sources .field { color: var(--muted) }
+.sources h3 { font-size: 12px; margin-top: 8px }
+.cta { height: 40px; padding: 0 16px; border-radius: 99px; background: var(--uc); border: 0; color: #06121a; font-weight: 600 }
+.ghost { height: 40px; padding: 0 16px; border-radius: 99px; background: transparent; border: 1px solid var(--line) }
+.lead { display: grid; gap: 8px; border-top: 1px solid var(--line); padding-top: 10px }
+.lead h3 { font: 600 14px var(--body) }
+.lead label { display: grid; gap: 3px; font-size: 12px; color: var(--muted) }
+.lead input:not([type=checkbox]), .lead textarea, .admin input:not([type=checkbox]), .admin textarea, .admin select {
+  font: inherit; font-size: 16px; color: var(--text); background: rgba(255,255,255,.07); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; width: 100% }
+.lead .consent { display: flex; gap: 8px; align-items: flex-start; color: var(--text); font-size: 12px }
+.lead .consent input { margin-top: 3px; width: 18px; height: 18px; flex: none }
+.row { display: flex; gap: 8px; flex-wrap: wrap }
 
-h1,
-h2 {
-  font-family: var(--heading);
-  font-weight: 500;
-  color: var(--text-h);
-}
+/* footer controls */
+footer { padding: 8px 16px max(10px, env(safe-area-inset-bottom)); display: grid; gap: 8px; border-top: 1px solid var(--line); min-width: 0 }
+.yrow { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: center }
+#play { height: 40px; padding: 0 14px; border-radius: 99px; background: var(--uc); border: 0; color: #06121a; font-weight: 600; white-space: nowrap }
+.slide { display: grid; gap: 2px; min-width: 0 }
+input[type=range] { width: 100%; accent-color: var(--uc); height: 28px }
+.ticks { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; padding: 0 4px }
+.opts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; font-size: 12px; color: var(--muted) }
+.opts label { display: inline-flex; align-items: center; gap: 6px; color: var(--text) }
+.legend { display: flex; flex-wrap: wrap; gap: 2px 12px } .legend span { display: inline-flex; align-items: center }
+#chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: thin; min-width: 0 }
+#chips button { flex: none; display: inline-flex; align-items: center; gap: 4px; padding: 6px 10px; border-radius: 99px; background: rgba(255,255,255,.07); border: 1px solid var(--line); font-size: 12px; white-space: nowrap }
+#chips button[aria-pressed=true] { background: #fff; color: var(--ink) }
+#chips .sp { font-style: normal; font-size: 10px; background: #f5d76e; color: #06121a; border-radius: 6px; padding: 0 4px }
+#chips .chipflag { display: inline-grid; place-items: center; width: 14px; height: 14px; border-radius: 50%; background: var(--flag); color: #fff; font-size: 10px }
+#chips .noloc { color: var(--muted) }
+.fine { font-size: 10.5px; color: var(--muted); line-height: 1.35 }
 
-h1 {
-  font-size: 56px;
-  letter-spacing: -1.68px;
-  margin: 32px 0;
-  @media (max-width: 1024px) {
-    font-size: 36px;
-    margin: 20px 0;
-  }
+@media (min-width: 760px) {
+  .card { right: auto; width: 380px; bottom: 12px; left: 12px; max-height: calc(100% - 100px) }
 }
-h2 {
-  font-size: 24px;
-  line-height: 118%;
-  letter-spacing: -0.24px;
-  margin: 0 0 8px;
-  @media (max-width: 1024px) {
-    font-size: 20px;
-  }
-}
-p {
-  margin: 0;
-}
+@media (max-height: 640px) { .fine { display: none } }
 
-code,
-.counter {
-  font-family: var(--mono);
-  display: inline-flex;
-  border-radius: 4px;
-  color: var(--text-h);
-}
+/* maplibre attribution should remain visible */
+.maplibregl-ctrl-attrib { font-size: 10px }
 
-code {
-  font-size: 15px;
-  line-height: 135%;
-  padding: 4px 8px;
-  background: var(--code-bg);
+/* admin */
+.admin { height: 100%; overflow: auto; padding: 16px; max-width: 980px; margin: 0 auto }
+.admin h1 { margin-bottom: 12px } .admin h2 { font: 700 16px var(--display); margin: 18px 0 8px }
+.admin table { width: 100%; border-collapse: collapse; font-size: 13px }
+.admin th, .admin td { text-align: left; padding: 6px; border-bottom: 1px solid var(--line); vertical-align: top }
+.admin .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px }
+.admin label { display: grid; gap: 3px; font-size: 12px; color: var(--muted) }
+.admin label.check { display: flex; align-items: center; gap: 8px; color: var(--text) }
+.admin .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0 }
+.admin .msg { font-size: 13px; margin: 8px 0 }
+.admin .muted { color: var(--muted); font-size: 12px }
+.fine summary { cursor: pointer; padding: 2px 0 }
+.tag .demo { margin-left: 6px; padding: 1px 6px; border-radius: 6px; border: 1px dashed var(--muted) }
+@media (max-width: 520px) {
+  header { padding-bottom: 6px } .tag { font-size: 11px }
+  footer { gap: 6px; padding-top: 6px }
+  .legend { font-size: 11px; gap: 0 8px }
 }
