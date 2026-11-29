@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>KL Skyline Timeline</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: light daytime map stage, dark glass overlays on top, timeline controls docked below. */
+:root{
+  --ink:#0e1620; --ground:#e4e8e3;
+  --glass:rgba(14,22,32,.88); --line:rgba(255,255,255,.14);
+  --text:#f4f7fa; --muted:#a9b6c3;
+  --built:#22b573; --uc:#13a6bc; --tba:#f2a31b; --ann:#8b97a8; --flag:#ef5461;
+  --display:'Bricolage Grotesque',system-ui,sans-serif; --body:'Figtree',system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--ink);color:var(--text);font:400 14px/1.4 var(--body);overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+#app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+header{padding:max(10px,env(safe-area-inset-top)) 16px 8px;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 12px}
+h1{font:700 18px/1.1 var(--display);letter-spacing:-.01em}
+.tag{font-size:12px;color:var(--muted)}
+#stage{position:relative;min-height:0;background:var(--ground);overflow:hidden}
+canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab;outline:none}
+canvas:active{cursor:grabbing}
+.glass{background:var(--glass);border:1px solid var(--line);border-radius:14px;backdrop-filter:blur(8px)}
+#summary{position:absolute;left:10px;top:10px;padding:8px 12px;max-width:calc(100% - 66px)}
+#summary .yr{font:700 24px/1 var(--display);letter-spacing:-.02em}
+#summary .counts{display:flex;flex-wrap:wrap;gap:2px 10px;margin-top:4px;font-size:12px;color:var(--muted)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:baseline}
+#tools{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px}
+#tools button{width:40px;height:40px;border-radius:12px;background:var(--glass);border:1px solid var(--line);font-size:18px;line-height:1}
+#tools button:hover{background:#1b2938}
+#card{position:absolute;left:8px;bottom:8px;width:min(360px,calc(100% - 16px));max-height:58%;overflow:auto;padding:14px 14px 12px}
+#card[hidden]{display:none}
+#card .x{position:absolute;right:8px;top:8px;width:32px;height:32px;border-radius:10px;background:transparent;border:1px solid var(--line);font-size:18px}
+#card h2{font:700 19px/1.15 var(--display);margin:8px 36px 2px 0}
+#card .sub{font-size:12px;color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:99px;font-size:12px;font-weight:600;color:#06121a}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.stats div{background:rgba(255,255,255,.06);border-radius:10px;padding:7px 9px}
+.stats dt{font-size:11px;color:var(--muted)}
+.stats dd{font:600 15px/1.2 var(--body);font-variant-numeric:tabular-nums}
+.note{display:flex;gap:8px;font-size:13px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.06);margin-bottom:8px}
+.note.warn{background:rgba(239,84,97,.16)}
+.note.ok{background:rgba(34,181,115,.14)}
+.tour{display:flex;align-items:center;gap:10px;border:1px dashed rgba(255,255,255,.3);border-radius:10px;padding:9px 10px;font-size:13px;margin-bottom:8px}
+.tour .play{width:30px;height:30px;border-radius:50%;background:var(--uc);display:grid;place-items:center;color:#06121a;flex:none}
+.near{font-size:12px;color:var(--muted)}
+footer{padding:8px 16px max(10px,env(safe-area-inset-bottom));display:grid;gap:8px;border-top:1px solid var(--line)}
+.yrow{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center}
+#play{height:36px;padding:0 14px;border-radius:99px;background:var(--uc);border:0;color:#06121a;font-weight:600}
+.slide{display:grid;gap:2px}
+input[type=range]{width:100%;accent-color:var(--uc);height:24px}
+.ticks{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;padding:0 6px}
+.opts{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;font-size:12px;color:var(--muted)}
+.opts label{display:inline-flex;align-items:center;gap:6px;color:var(--text)}
+.legend{display:flex;flex-wrap:wrap;gap:2px 12px}
+#chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:thin}
+#chips button{flex:none;display:inline-flex;align-items:center;padding:5px 10px;border-radius:99px;background:rgba(255,255,255,.07);border:1px solid var(--line);font-size:12px;white-space:nowrap}
+#chips button[aria-pressed=true]{background:#fff;color:var(--ink)}
+button:focus-visible,input:focus-visible,canvas:focus-visible{outline:2px solid #fff;outline-offset:2px}
+@media (min-width:760px){
+  #card{width:360px;bottom:12px;left:12px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>KL Skyline Timeline</h1>
+    <span class="tag">Prototype · sample data · illustrative layout · heights at 3.5 m per floor</span>
+  </header>
+
+  <main id="stage">
+    <canvas id="map" tabindex="0" role="img" aria-label="Isometric map of Kuala Lumpur towers coloured by delivery status. Use the year slider and the project list below to explore."></canvas>
+    <div id="summary" class="glass" aria-live="polite"></div>
+    <div id="tools">
+      <button id="rl" aria-label="Rotate left" title="Rotate left">&#8634;</button>
+      <button id="rr" aria-label="Rotate right" title="Rotate right">&#8635;</button>
+      <button id="zi" aria-label="Zoom in" title="Zoom in">+</button>
+      <button id="zo" aria-label="Zoom out" title="Zoom out">&minus;</button>
+      <button id="tilt" aria-label="Change tilt" title="Change tilt">&#9701;</button>
+      <button id="rst" aria-label="Reset view" title="Reset view">&#9678;</button>
+    </div>
+    <aside id="card" class="glass" hidden></aside>
+  </main>
+
+  <footer>
+    <div class="yrow">
+      <button id="play" aria-label="Play the timeline">&#9654; Play</button>
+      <div class="slide">
+        <input id="year" type="range" min="2024" max="2029" step="1" value="2027" aria-label="Year shown on the map">
+        <div class="ticks" aria-hidden="true"><span>2024</span><span>2025</span><span>2026</span><span>2027</span><span>2028</span><span>2029</span></div>
+      </div>
+    </div>
+    <div class="opts">
+      <label><input id="tbaToggle" type="checkbox" checked> Show projects with no confirmed date</label>
+      <span class="legend">
+        <span><i class="dot" style="background:var(--built)"></i>Delivered</span>
+        <span><i class="dot" style="background:var(--uc)"></i>Under construction</span>
+        <span><i class="dot" style="background:var(--tba)"></i>No date (TBA)</span>
+        <span><i class="dot" style="background:var(--ann)"></i>Announced</span>
+        <span><i class="dot" style="background:var(--flag)"></i>Delayed</span>
+      </span>
+    </div>
+    <div id="chips" role="group" aria-label="Projects"></div>
+  </footer>
+</div>
+
+<script>
+(() => {
+'use strict';
+
+/* ---------- constants ---------- */
+const FL = 3.5;                         // metres per floor
+const CELL = 120, NX = 10, NY = 8;
+const GAPX = new Set([3, 7]), GAPY = new Set([2, 5]);   // avenues
+const WW = NX * CELL, WH = NY * CELL;
+const river = [[-60,640],[200,600],[420,640],[640,760],[900,780],[1260,700]];
+const RIVER_W = 62;
+const park = { x: 440, y: 250, w: 200, h: 160 };
+const C = { ground:'#e4e8e3', road:'#f4f4ef', pad:'#dce1d9', water:'#86bfd2', waterEdge:'#69a8bd', park:'#b7d6a6', tree:'#8dbd7b',
+            built:'#22b573', uc:'#13a6bc', tba:'#f2a31b', ann:'#8b97a8', flag:'#ef5461', ink:'#0e1620' };
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- sample projects (fictional) ---------- */
+// g: lot cell, fl: floors, u: units, psf: RM per sq ft, from: RM thousand, st: start year, done: expected completion (null = TBA), orig: year in launch brochure
+const P = [
+  { n:'Aurelia Park Residences', dev:'Altitude Land',  g:[4,1], fl:62,  u:1120, psf:2450, from:1850, st:2022, done:2025, orig:2025, type:'Completed',  tour:true,  w:62, d:54, rot:.10 },
+  { n:'Verde Ampang Heights',    dev:'Primeline',      g:[1,1], fl:48,  u:640,  psf:1980, from:1200, st:2021, done:2025, orig:2024, type:'Completed',  tour:false, w:56, d:56, rot:-.08 },
+  { n:'Skyline Row',             dev:'Orion Properties',g:[5,1], fl:70,  u:980,  psf:2700, from:2200, st:2023, done:2027, orig:2026, type:'Off-plan',   tour:true,  w:60, d:60, rot:.05 },
+  { n:'Orchid Gate',             dev:'Kinta Urban',    g:[8,1], fl:55,  u:720,  psf:1750, from:1100, st:2024, done:2027, orig:2027, type:'Off-plan',   tour:false, w:58, d:50, rot:-.12 },
+  { n:'Halcyon 88',              dev:'Altitude Land',  g:[2,3], fl:88,  u:1300, psf:3100, from:3400, st:2024, done:2028, orig:2028, type:'Off-plan',   tour:true,  w:58, d:58, rot:.14 },
+  { n:'The Meridian',            dev:'Greenfield Dev', g:[6,3], fl:108, u:1800, psf:3500, from:4100, st:2025, done:2028, orig:2028, type:'Off-plan',   tour:true,  w:66, d:60, rot:-.06 },
+  { n:'Serai Park Residences',   dev:'Primeline',      g:[8,3], fl:40,  u:510,  psf:1600, from:1000, st:2020, done:2024, orig:2023, type:'Completed',  tour:false, w:60, d:52, rot:.09 },
+  { n:'Tiara Vista',             dev:'Orion Properties',g:[0,3], fl:52,  u:800,  psf:1850, from:1300, st:2023, done:2026, orig:2025, type:'Off-plan',   tour:true,  w:54, d:58, rot:-.05 },
+  { n:'Cendana One',             dev:'Kinta Urban',    g:[1,6], fl:44,  u:590,  psf:1450, from:880,  st:2024, done:2027, orig:2027, type:'Off-plan',   tour:false, w:52, d:52, rot:.07 },
+  { n:'Saffron Heights',         dev:'Greenfield Dev', g:[4,7], fl:58,  u:860,  psf:2050, from:1500, st:2024, done:null, orig:2026, type:'Off-plan',   tour:false, w:60, d:56, rot:-.10 },
+  { n:'Bayu Crest',              dev:'Altitude Land',  g:[9,7], fl:36,  u:430,  psf:1500, from:1050, st:2023, done:null, orig:2025, type:'Off-plan',   tour:false, w:56, d:50, rot:.06 },
+  { n:'Riverline',               dev:'Orion Properties',g:[0,4], fl:64,  u:910,  psf:2600, from:2000, st:2023, done:2026, orig:2026, type:'Off-plan',   tour:true,  w:56, d:60, rot:.18 },
+  { n:'Northpoint Lofts',        dev:'Primeline',      g:[8,4], fl:46,  u:670,  psf:1900, from:1250, st:2025, done:2027, orig:2027, type:'Off-plan',   tour:false, w:54, d:54, rot:-.04 },
+  { n:'Zenith 9',                dev:'Greenfield Dev', g:[6,4], fl:96,  u:1500, psf:3300, from:3800, st:2026, done:2029, orig:2029, type:'Off-plan',   tour:true,  w:64, d:58, rot:.08 }
+];
+P.forEach((p, i) => {
+  p.id = i; p.x = p.g[0]*CELL + CELL/2; p.y = p.g[1]*CELL + CELL/2;
+  p.h = p.fl * FL; p.cur = 0; p.tgt = 0;
+  p.delay = (p.done != null && p.orig != null) ? Math.max(0, (p.done - p.orig) * 12) : 0;
+});
+const projCells = new Set(P.map(p => p.g.join(',')));
+
+/* ---------- procedural background city ---------- */
+let seed = 11;
+const rnd = () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+function distSeg(px, py, a, b) {
+  const vx = b[0]-a[0], vy = b[1]-a[1]; const t = Math.max(0, Math.min(1, ((px-a[0])*vx + (py-a[1])*vy) / (vx*vx + vy*vy)));
+  return Math.hypot(px - (a[0] + t*vx), py - (a[1] + t*vy));
+}
+const distRiver = (x, y) => Math.min(...river.slice(1).map((pt, i) => distSeg(x, y, river[i], pt)));
+const inPark = (x, y, m) => x > park.x - m && x < park.x + park.w + m && y > park.y - m && y < park.y + park.h + m;
+const pads = [], bld = [];
+const TONES = ['#c9d2da', '#d3d9df', '#bdc9d5', '#cfd4d0'];
+for (let gx = 0; gx < NX; gx++) for (let gy = 0; gy < NY; gy++) {
+  if (GAPX.has(gx) || GAPY.has(gy)) continue;
+  const cx = gx*CELL + CELL/2, cy = gy*CELL + CELL/2;
+  pads.push({ x: cx, y: cy });
+  if (projCells.has(gx + ',' + gy) || distRiver(cx, cy) < 80 || inPark(cx, cy, 52)) continue;
+  const core = Math.max(0, 1.15 - Math.hypot(cx - 560, cy - 360) / 650);
+  const parts = [[[0,0,76,76]], [[-24,0,38,76],[24,0,38,76]], [[-24,-24,38,38],[24,-24,38,38],[0,26,80,34]]][Math.floor(rnd()*3)];
+  for (const [ox, oy, w, d] of parts) {
+    let fl = 4 + rnd()*14;
+    fl *= 0.8 + core * 1.5;
+    if (rnd() < 0.14 * core + 0.02) fl += 22 + rnd()*30;
+    bld.push({ x: cx+ox, y: cy+oy, w, d, rot: 0, h: fl*FL, c: TONES[Math.floor(rnd()*TONES.length)] });
+  }
+}
+const trees = Array.from({ length: 34 }, () => ({ x: park.x + 14 + rnd()*(park.w-28), y: park.y + 14 + rnd()*(park.h-28), r: 3 + rnd()*3 }));
+const riverPoly = (() => {
+  const L = [], R = [];
+  river.forEach((pt, i) => {
+    const a = river[Math.max(0, i-1)], b = river[Math.min(river.length-1, i+1)];
+    const dx = b[0]-a[0], dy = b[1]-a[1], l = Math.hypot(dx, dy), nx = -dy/l, ny = dx/l;
+    L.push([pt[0] + nx*RIVER_W/2, pt[1] + ny*RIVER_W/2]); R.push([pt[0] - nx*RIVER_W/2, pt[1] - ny*RIVER_W/2]);
+  });
+  return L.concat(R.reverse());
+})();
+const parkPoly = Array.from({ length: 40 }, (_, i) => {
+  const a = i / 40 * Math.PI * 2, e = 3.2;
+  const cs = Math.cos(a), sn = Math.sin(a);
+  return [park.x + park.w/2 + Math.sign(cs)*Math.pow(Math.abs(cs), 2/e)*park.w/2, park.y + park.h/2 + Math.sign(sn)*Math.pow(Math.abs(sn), 2/e)*park.h/2];
+});
+
+/* ---------- state logic ---------- */
+let Y = 2027, showTBA = true, sel = null;
+function target(p, y) {
+  if (p.done == null) return y >= p.st ? .55 : 0;
+  if (y >= p.done) return 1;
+  if (y < p.st) return 0;
+  return Math.min(.92, .12 + .8 * (y - p.st) / (p.done - p.st));
+}
+function statusOf(p, y) {
+  if (p.done == null) return y >= p.st ? 'tba' : 'ann';
+  const t = target(p, y); return t >= 1 ? 'built' : t > 0 ? 'uc' : 'ann';
+}
+const visible = p => showTBA || p.done != null;
+const fmtM = k => 'RM ' + (k/1000).toFixed(2) + 'M';
+
+/* ---------- view ---------- */
+const cv = document.getElementById('map'), ctx = cv.getContext('2d');
+const view = { th: .55, el: 50 * Math.PI/180, s: 1, cx: WW/2, cy: WH/2, fit: 1 };
+let W = 0, H = 0, DPR = 1, dirty = true, hits = [];
+let cT, sT, kk, hh, S;
+
+function resize() {
+  const r = cv.parentElement.getBoundingClientRect();
+  DPR = Math.min(2, window.devicePixelRatio || 1); W = r.width; H = r.height;
+  cv.width = Math.round(W*DPR); cv.height = Math.round(H*DPR);
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  const first = view.fit === 1;
+  view.fit = computeFit();
+  if (first) resetView(true);
+  dirty = true;
+}
+function computeFit() {
+  const c = Math.cos(view.th), s = Math.sin(view.th), k = Math.sin(view.el);
+  let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+  for (const [x, y] of [[0,0],[WW,0],[WW,WH],[0,WH]]) {
+    const dx = x - WW/2, dy = y - WH/2, xr = dx*c - dy*s, yr = dx*s + dy*c;
+    x0 = Math.min(x0, xr); x1 = Math.max(x1, xr); y0 = Math.min(y0, yr*k); y1 = Math.max(y1, yr*k);
+  }
+  return Math.min(W / (x1 - x0), H / (y1 - y0 + 160)) * .98;
+}
+function resetView(initial) {
+  view.th = .55; view.el = 50 * Math.PI/180; view.fit = computeFit();
+  view.s = view.fit * .98; view.cx = WW/2; view.cy = WH/2 - 30; dirty = true;
+}
+
+/* ---------- drawing ---------- */
+const hex = h => [1,3,5].map(i => parseInt(h.slice(i, i+2), 16));
+const shade = (h, f) => { const [r,g,b] = hex(h); return `rgb(${r*f|0},${g*f|0},${b*f|0})`; };
+const tint = (h, t) => { const [r,g,b] = hex(h); return `rgb(${r+(255-r)*t|0},${g+(255-g)*t|0},${b+(255-b)*t|0})`; };
+const proj = (x, y, z) => {
+  const dx = x - view.cx, dy = y - view.cy, xr = dx*cT - dy*sT, yr = dx*sT + dy*cT;
+  return [W/2 + xr*S, H/2 + (yr*kk - z*hh)*S, yr];
+};
+function poly(pts, fill, stroke, lw) {
+  ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath();
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.lineWidth = lw || 1; ctx.strokeStyle = stroke; ctx.stroke(); }
+}
+function faces(b, z0, z1) {
+  const cr = Math.cos(b.rot || 0), sr = Math.sin(b.rot || 0), hw = b.w/2, hd = b.d/2;
+  const wc = [[-hw,-hd],[hw,-hd],[hw,hd],[-hw,hd]].map(([a, e]) => [b.x + a*cr - e*sr, b.y + a*sr + e*cr]);
+  const sides = [];
+  for (let i = 0; i < 4; i++) {
+    const A = wc[i], B = wc[(i+1)%4], ex = B[0]-A[0], ey = B[1]-A[1], L = Math.hypot(ex, ey);
+    const nx = ey/L, ny = -ex/L;
+    if (nx*sT + ny*cT <= .001) continue;
+    sides.push({ pts: [proj(A[0],A[1],z0), proj(B[0],B[1],z0), proj(B[0],B[1],z1), proj(A[0],A[1],z1)], f: .78 - .22*(nx*cT - ny*sT) });
+  }
+  return { sides, top: wc.map(q => proj(q[0], q[1], z1)), wc };
+}
+function solid(b, z0, z1, col, alpha) {
+  const f = faces(b, z0, z1);
+  ctx.globalAlpha = alpha == null ? 1 : alpha;
+  f.sides.forEach(s => poly(s.pts, shade(col, s.f), 'rgba(14,22,32,.16)', .6));
+  poly(f.top, tint(col, .16), 'rgba(14,22,32,.2)', .6);
+  ctx.globalAlpha = 1;
+}
+function ghost(b, z0, z1, col) {
+  const f = faces(b, z0, z1);
+  ctx.save(); ctx.setLineDash([4, 3]); ctx.strokeStyle = col; ctx.lineWidth = 1.2; ctx.globalAlpha = .85;
+  poly(f.top, col + '22', col, 1.2);
+  f.wc.forEach(q => { const a = proj(q[0], q[1], z0), c = proj(q[0], q[1], z1); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(c[0], c[1]); ctx.stroke(); });
+  ctx.restore();
+}
+function rrect(x, y, w, h, r) {
+  ctx.beginPath(); ctx.moveTo(x+r, y); ctx.arcTo(x+w, y, x+w, y+h, r); ctx.arcTo(x+w, y+h, x, y+h, r); ctx.arcTo(x, y+h, x, y, r); ctx.arcTo(x, y, x+w, y, r); ctx.closePath();
+}
+
+function draw() {
+  cT = Math.cos(view.th); sT = Math.sin(view.th); kk = Math.sin(view.el); hh = Math.cos(view.el); S = view.s;
+  ctx.clearRect(0, 0, W, H); ctx.fillStyle = C.ground; ctx.fillRect(0, 0, W, H);
+  poly([[0,0],[WW,0],[WW,WH],[0,WH]].map(q => proj(q[0], q[1], 0)), C.road);
+  pads.forEach(p => poly([[-48,-48],[48,-48],[48,48],[-48,48]].map(o => proj(p.x+o[0], p.y+o[1], 0)), C.pad));
+  poly(riverPoly.map(q => proj(q[0], q[1], 0)), C.water, C.waterEdge, 1.5);
+  poly(parkPoly.map(q => proj(q[0], q[1], 0)), C.park);
+  ctx.fillStyle = C.tree;
+  trees.forEach(t => { const q = proj(t.x, t.y, 0); ctx.beginPath(); ctx.ellipse(q[0], q[1], t.r*S, t.r*S*kk, 0, 0, 7); ctx.fill(); });
+
+  const items = [];
+  bld.forEach(b => items.push({ b, depth: proj(b.x, b.y, 0)[2], gen: true }));
+  P.forEach(p => { if (visible(p)) items.push({ p, b: p, depth: proj(p.x, p.y, 0)[2] }); });
+  items.sort((a, b) => a.depth - b.depth);
+  hits = [];
+  items.forEach(it => {
+    if (it.gen) { solid(it.b, 0, it.b.h, it.b.c); return; }
+    const p = it.p, st = statusOf(p, Y), col = C[st], hb = p.h * p.cur;
+    if (hb > .5) solid(p, 0, hb, col);
+    if (p.cur < .995) ghost(p, hb, p.h, col);
+    const full = faces(p, 0, p.h);
+    if (sel === p) { poly(full.top, null, '#fff', 2.5); poly(faces(p, 0, 0).top, 'rgba(255,255,255,.35)', '#fff', 2); }
+    p._hit = full.sides.map(s => s.pts).concat([full.top]);
+  });
+  // labels on top
+  ctx.font = '600 11px Figtree, system-ui, sans-serif'; ctx.textBaseline = 'middle'; ctx.textAlign = 'center';
+  items.forEach(it => {
+    if (it.gen) return;
+    const p = it.p, st = statusOf(p, Y), col = C[st];
+    const q = proj(p.x, p.y, p.h), txt = st === 'built' ? 'Done' : st === 'tba' ? 'TBA' : String(p.done == null ? 'TBA' : p.done);
+    const w = ctx.measureText(txt).width + 16, x = q[0] - w/2, y = q[1] - 30;
+    ctx.fillStyle = col; rrect(x, y, w, 20, 10); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.fillStyle = '#06121a'; ctx.fillText(txt, q[0], y + 10.5);
+    ctx.strokeStyle = col; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(q[0], y + 20); ctx.lineTo(q[0], q[1]); ctx.stroke();
+    if (p.delay > 0 && st !== 'ann') {
+      ctx.fillStyle = C.flag; ctx.beginPath(); ctx.arc(x + w + 4, y + 4, 7, 0, 7); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.fillText('!', x + w + 4, y + 4.5);
+    }
+    let rect = { x, y, w, h: 20 };
+    if (sel === p) {
+      const nm = p.n + ' · ' + p.fl + ' fl', nw = ctx.measureText(nm).width + 18, nx = q[0] - nw/2, ny = y - 28;
+      ctx.fillStyle = 'rgba(14,22,32,.92)'; rrect(nx, ny, nw, 24, 8); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.fillText(nm, q[0], ny + 12.5);
+      rect = { x: Math.min(x, nx), y: ny, w: Math.max(w, nw), h: 48 };
+    }
+    hits.push({ p, rect, depth: it.depth });
+  });
+  hits.reverse();
+}
+
+/* ---------- animation loop ---------- */
+let focusT = null;
+function tick() {
+  let moving = false;
+  P.forEach(p => {
+    const d = p.tgt - p.cur;
+    if (Math.abs(d) > .002 && !REDUCED) { p.cur += d * .14; moving = true; } else if (p.cur !== p.tgt) { p.cur = p.tgt; dirty = true; }
+  });
+  if (focusT) {
+    const dx = focusT.x - view.cx, dy = focusT.y - view.cy;
+    if (Math.hypot(dx, dy) < .5 || REDUCED) { view.cx = focusT.x; view.cy = focusT.y; focusT = null; } else { view.cx += dx * .16; view.cy += dy * .16; }
+    moving = true;
+  }
+  if (moving || dirty) { draw(); dirty = false; }
+  requestAnimationFrame(tick);
+}
+
+/* ---------- UI: summary, chips, card ---------- */
+const $ = id => document.getElementById(id);
+function setYear(y) {
+  Y = y; P.forEach(p => p.tgt = target(p, Y)); $('year').value = y;
+  const c = { built: 0, uc: 0, tba: 0, ann: 0 };
+  P.filter(visible).forEach(p => c[statusOf(p, Y)]++);
+  $('summary').innerHTML = `<div class="yr">${Y}</div><div class="counts">
+    <span><i class="dot" style="background:var(--built)"></i>${c.built} delivered</span>
+    <span><i class="dot" style="background:var(--uc)"></i>${c.uc} under construction</span>
+    ${showTBA ? `<span><i class="dot" style="background:var(--tba)"></i>${c.tba} no date</span>` : ''}
+    <span><i class="dot" style="background:var(--ann)"></i>${c.ann} announced</span></div>`;
+  document.querySelectorAll('#chips button').forEach(b => {
+    const p = P[+b.dataset.id]; b.hidden = !visible(p);
+    b.querySelector('.dot').style.background = C[statusOf(p, Y)];
+  });
+  if (sel && !visible(sel)) closeCard();
+  else if (sel) renderCard(sel);
+  dirty = true;
+}
+function buildChips() {
+  $('chips').innerHTML = P.map(p => `<button type="button" data-id="${p.id}" aria-pressed="false"><i class="dot"></i>${p.n}</button>`).join('');
+  $('chips').addEventListener('click', e => { const b = e.target.closest('button'); if (b) select(P[+b.dataset.id], true); });
+}
+function renderCard(p) {
+  const st = statusOf(p, Y), col = C[st];
+  const stTxt = { built: 'Delivered' + (p.done ? ' · ' + p.done : ''), uc: 'Under construction · due ' + p.done, tba: 'No confirmed completion date', ann: 'Announced · starts ' + p.st }[st];
+  const foreign = p.from >= 1000;
+  let flag;
+  if (p.done == null) flag = `<div class="note warn"><b>!</b><span>Launch material said ${p.orig}. No confirmed date now.</span></div>`;
+  else if (p.delay > 0) flag = `<div class="note warn"><b>!</b><span>Handover moved +${p.delay} months against the original launch date (${p.orig}).</span></div>`;
+  else flag = `<div class="note ok"><b>&#10003;</b><span>On the original launch schedule (${p.orig}).</span></div>`;
+  const near = P.filter(o => o !== p && visible(o) && Math.hypot(o.x - p.x, o.y - p.y) < 330 && statusOf(o, Y) !== 'built');
+  const nearTxt = near.length
+    ? `Within 330 m in ${Y}: ${near.length} tower${near.length > 1 ? 's' : ''} not yet finished (tallest ${Math.max(...near.map(o => o.fl))} floors).`
+    : `No unfinished tower within 330 m in ${Y}.`;
+  $('card').innerHTML = `
+    <button class="x" aria-label="Close project card">&times;</button>
+    <span class="pill" style="background:${col}">${stTxt}</span>
+    <h2>${p.n}</h2>
+    <p class="sub">${p.dev} · ${p.type}</p>
+    <dl class="stats">
+      <div><dt>Floors</dt><dd>${p.fl}</dd></div>
+      <div><dt>Units</dt><dd>${p.u.toLocaleString('en-US')}</dd></div>
+      <div><dt>RM / sq ft</dt><dd>${p.psf.toLocaleString('en-US')}</dd></div>
+      <div><dt>From</dt><dd>${fmtM(p.from)}</dd></div>
+      <div style="grid-column:span 2"><dt>Foreign buyers (KL)</dt><dd style="font-size:13px">${foreign ? 'Eligible, above the RM 1M minimum' : 'Below the RM 1M minimum'}</dd></div>
+    </dl>
+    ${flag}
+    ${p.tour ? '<div class="tour"><span class="play">&#9654;</span><span>360° showroom tour<br><span class="near">Matterport embed goes here</span></span></div>'
+             : '<div class="tour"><span class="play" style="background:#5b6776">+</span><span>No showroom scanned yet<br><span class="near">Request a scan</span></span></div>'}
+    <p class="near">${nearTxt}</p>`;
+  $('card').querySelector('.x').onclick = closeCard;
+}
+function select(p, focus) {
+  sel = p; $('card').hidden = false; renderCard(p);
+  document.querySelectorAll('#chips button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.id === p.id)));
+  if (focus) focusT = { x: p.x, y: p.y };
+  dirty = true;
+}
+function closeCard() {
+  sel = null; $('card').hidden = true;
+  document.querySelectorAll('#chips button').forEach(b => b.setAttribute('aria-pressed', 'false')); dirty = true;
+}
+
+/* ---------- interaction ---------- */
+const ptrs = new Map(); let moved = false, rotMode = false, last = null;
+function pick(x, y) {
+  for (const h of hits) {
+    const r = h.rect;
+    if (x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h) return h.p;
+  }
+  const inside = (pts, px, py) => { let c = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { if (((pts[i][1] > py) !== (pts[j][1] > py)) && (px < (pts[j][0] - pts[i][0]) * (py - pts[i][1]) / (pts[j][1] - pts[i][1]) + pts[i][0])) c = !c; } return c; };
+  for (const h of hits) if (h.p._hit && h.p._hit.some(pl => inside(pl, x, y))) return h.p;
+  return null;
+}
+const clampS = () => { view.s = Math.max(view.fit * .6, Math.min(view.fit * 6, view.s)); };
+function pan(dsx, dsy) {
+  const dxr = dsx / view.s, dyr = dsy / (view.s * Math.sin(view.el)), c = Math.cos(view.th), s = Math.sin(view.th);
+  view.cx -= dxr*c + dyr*s; view.cy -= -dxr*s + dyr*c; focusT = null;
+}
+cv.addEventListener('pointerdown', e => {
+  cv.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, { x: e.offsetX, y: e.offsetY });
+  if (ptrs.size === 1) { moved = false; rotMode = e.shiftKey || e.button === 2; last = { x: e.offsetX, y: e.offsetY }; }
+});
+cv.addEventListener('pointermove', e => {
+  if (!ptrs.has(e.pointerId)) return;
+  const prev = ptrs.get(e.pointerId), cur = { x: e.offsetX, y: e.offsetY };
+  if (ptrs.size === 2) {
+    const o = [...ptrs.entries()].find(([id]) => id !== e.pointerId)[1];
+    const d0 = Math.hypot(prev.x - o.x, prev.y - o.y), d1 = Math.hypot(cur.x - o.x, cur.y - o.y);
+    const a0 = Math.atan2(prev.y - o.y, prev.x - o.x), a1 = Math.atan2(cur.y - o.y, cur.x - o.x);
+    if (d0 > 0) view.s *= d1 / d0; view.th += a1 - a0; clampS(); moved = true;
+  } else {
+    const dx = cur.x - prev.x, dy = cur.y - prev.y;
+    if (Math.hypot(cur.x - last.x, cur.y - last.y) > 5) moved = true;
+    if (moved) { if (rotMode) { view.th += dx * .006; view.el = Math.max(.45, Math.min(1.25, view.el - dy * .004)); } else pan(dx, dy); }
+  }
+  ptrs.set(e.pointerId, cur); dirty = true;
+});
+const endPtr = e => {
+  const was = ptrs.size; ptrs.delete(e.pointerId);
+  if (was === 1 && !moved && e.type === 'pointerup') { const p = pick(e.offsetX, e.offsetY); if (p) select(p, false); else closeCard(); }
+};
+cv.addEventListener('pointerup', endPtr); cv.addEventListener('pointercancel', endPtr);
+cv.addEventListener('contextmenu', e => e.preventDefault());
+cv.addEventListener('wheel', e => { e.preventDefault(); view.s *= Math.exp(-e.deltaY * .0015); clampS(); dirty = true; }, { passive: false });
+cv.addEventListener('keydown', e => {
+  const m = { ArrowLeft: () => view.th -= .12, ArrowRight: () => view.th += .12, '+': () => view.s *= 1.15, '=': () => view.s *= 1.15, '-': () => view.s /= 1.15 }[e.key];
+  if (m) { e.preventDefault(); m(); clampS(); dirty = true; }
+});
+$('rl').onclick = () => { view.th -= .35; dirty = true; };
+$('rr').onclick = () => { view.th += .35; dirty = true; };
+$('zi').onclick = () => { view.s *= 1.3; clampS(); dirty = true; };
+$('zo').onclick = () => { view.s /= 1.3; clampS(); dirty = true; };
+$('tilt').onclick = () => { view.el = view.el > .9 ? .6 : 1.15; dirty = true; };
+$('rst').onclick = () => resetView();
+
+$('year').addEventListener('input', e => setYear(+e.target.value));
+$('tbaToggle').addEventListener('change', e => { showTBA = e.target.checked; setYear(Y); });
+let timer = null;
+$('play').onclick = () => {
+  if (timer) { clearInterval(timer); timer = null; $('play').innerHTML = '&#9654; Play'; return; }
+  $('play').innerHTML = '&#10073;&#10073; Pause';
+  if (Y >= 2029) setYear(2024);
+  timer = setInterval(() => {
+    if (Y >= 2029) { clearInterval(timer); timer = null; $('play').innerHTML = '&#9654; Play'; return; }
+    setYear(Y + 1);
+  }, 1300);
+};
+
+/* ---------- start ---------- */
+new ResizeObserver(resize).observe(cv.parentElement);
+buildChips(); setYear(Y);
+P.forEach(p => p.cur = p.tgt);
+resize();
+requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
