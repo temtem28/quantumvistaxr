@@ -1,0 +1,734 @@
+{
+  "_comment": "Seed collected from web search on 2026-11-29. UNVERIFIED leads, not facts. Unknown values are null. Do not fill gaps by guessing. geocode_query is used by scripts/geocode.mjs only.",
+  "collected_at": "2026-11-29",
+  "projects": [
+    {
+      "slug": "trx-residences-tower-a",
+      "name": "TRX Residences — Tower A",
+      "developer": "Lendlease (60%) / TRX City (40%)",
+      "district": "Tun Razak Exchange",
+      "floors": 53,
+      "height_m": null,
+      "units": 443,
+      "tenure": null,
+      "product_type": null,
+      "stage": "completed",
+      "construction_start_year": null,
+      "expected_completion": "2024",
+      "original_completion": null,
+      "price_from_rm": null,
+      "psf_min": null,
+      "psf_max": null,
+      "notes": "Completion year conflict: CTBUH lists 2024; a 2026 listing says 'scheduled 2025'. Example listing (Oct 2026): RM 3.45M for 1,184 sq ft (about RM 2,914 psf) — one listing, not a price range.",
+      "geocode_query": "Residensi TRX 1",
+      "sources": [
+        {
+          "field": "floors,units,price",
+          "url": "https://www.propertyguru.com.my/condo/trx-residence-18014",
+          "title": "PropertyGuru — TRX Residence"
+        },
+        {
+          "field": "expected_completion",
+          "url": "https://www.skyscrapercenter.com/complex/2550",
+          "title": "CTBUH Skyscraper Center — complex 2550"
+        },
+        {
+          "field": "developer",
+          "url": "https://www.nst.com.my/",
+          "title": "NST (2020) — TRX Residences Tower B open sale (exact URL to find)"
+        }
+      ],
+      "location_precision": "site"
+    },
+    {
+      "slug": "trx-residences-tower-b",
+      "name": "TRX Residences — Tower B",
+      "developer": "Lendlease (60%) / TRX City (40%)",
+      "district": "Tun Razak Exchange",
+      "floors": 57,
+      "height_m": null,
+      "units": 453,
+      "tenure": null,
+      "product_type": null,
+      "stage": "completed",
+      "construction_start_year": null,
+      "expected_completion": "2024",
+      "original_completion": null,
+      "price_from_rm": null,
+      "psf_min": null,
+      "psf_max": null,
+      "notes": "Completion year conflict: CTBUH lists 2024; a 2026 listing says 'scheduled 2025'.",
+      "geocode_query": "Residensi TRX 1",
+      "sources": [
+        {
+          "field": "floors,units",
+          "url": "https://www.propertyguru.com.my/condo/trx-residence-18014",
+          "title": "PropertyGuru — TRX Residence"
+        },
+        {
+          "field": "expected_completion",
+          "url": "https://www.skyscrapercenter.com/complex/2550",
+          "title": "CTBUH Skyscraper Center — complex 2550"
+        },
+        {
+          "field": "developer",
+          "url": "https://www.nst.com.my/",
+          "title": "NST (2020) — TRX Residences Tower B open sale (exact URL to find)"
+        }
+      ],
+      "location_precision": "site"
+    },
+    {
+      "slug": "core-residence-trx",
+      "name": "Core Residence @ TRX",
+      "developer": "Core Precious Development (CCCG + WCT JV)",
+      "district": "Tun Razak Exchange",
+      "floors": 50,
+      "height_m": 188,
+      "units": 700,
+      "tenure": null,
+      "product_type": "Serviced residences",
+      "stage": "under_construction",
+      "construction_start_year": null,
+      "expected_completion": "2024-Q2",
+      "original_completion": null,
+      "price_from_rm": null,
+      "psf_min": null,
+      "psf_max": null,
+      "notes": "Topped out 2023. Expected completion was Q2 2024 — actual completion not confirmed. GDV RM 1.4bn.",
+      "geocode_query": "Core Residence",
+      "sources": [
+        {
+          "field": "floors,height_m,units,expected_completion",
+          "url": "https://www.thestar.com.my/",
+          "title": "The Star, 2023-03-27 — CORE Precious tops out (exact URL to find)"
+        },
+        {
+          "field": "general",
+          "url": "https://www.constructionplusasia.com/",
+          "title": "Construction Plus Asia (exact URL to find)"
+        }
+      ],
+      "location_precision": "site"
+    },
+    {
+      "slug": "pavilion-damansara-heights-windsor",
+      "name": "Pavilion Damansara Heights — Windsor",
+      "developer": "Pavilion Group (JV with CPP Investment Board)",
+      "district": "Damansara Heights",
+      "floors": 57,
+      "height_m": null,
+      "units": null,
+      "tenure": null,
+      "product_type": null,
+      "stage": "completed",
+      "construction_start_year": null,
+      "expected_completion": "2022",
+      "original_completion": null,
+      "price_from_rm": null,
+      "psf_min": 1600,
+      "psf_max": 1900,
+      "notes": "Floors 'about 57'. Units 568–581 per tower (Windsor/Regent) — exact figure to confirm. 1,314 units across 3 towers. Asking about RM 1,600–1,900 psf; 1-bed average about RM 1.2M.",
+      "geocode_query": "Pavilion Damansara Heights, Kuala Lumpur",
+      "sources": [
+        {
+          "field": "floors,units,expected_completion",
+          "url": "https://www.propertyguru.com.my/condo/pavilion-damansara-heights-14178",
+          "title": "PropertyGuru — Pavilion Damansara Heights"
+        },
+        {
+          "field": "psf",
+          "url": "https://www.edgeprop.my/condo/pavilion-damansara-heights-53082",
+          "title": "EdgeProp — Pavilion Damansara Heights"
+        }
+      ],
+      "location_precision": "site"
+    },
+    {
+      "slug": "pavilion-damansara-heights-regent",
+      "name": "Pavilion Damansara Heights — Regent",
+      "developer": "Pavilion Group (JV with CPP Investment Board)",
+      "district": "Damansara Heights",
+      "floors": 57,
+      "height_m": null,
+      "units": null,
+      "tenure": null,
+      "product_type": null,
+      "stage": "completed",
+      "construction_start_year": null,
+      "expected_completion": "2022",
+      "original_completion": null,
+      "price_from_rm": null,
+      "psf_min": 1600,
+      "psf_max": 1900,
+      "notes": "Floors 'about 57'. Units 568–581 per tower (Windsor/Regent) — exact figure to confirm.",
+      "geocode_query": "Pavilion Damansara Heights, Kuala Lumpur",
+      "sources": [
+        {
+          "field": "floors,units,expected_completion",
+          "url": "https://www.propertyguru.com.my/condo/pavilion-damansara-heights-14178",
+          "title": "PropertyGuru — Pavilion Damansara Heights"
+        },
+        {
+          "field": "psf",
+          "url": "https://www.edgeprop.my/condo/pavilion-damansara-heights-53082",
+          "title": "EdgeProp — Pavilion Damansara Heights"
+        }
+      ],
+      "location_precision": "site"
+    },
+    {
+      "slug": "pavilion-damansara-heights-crown",
+      "name": "Pavilion Damansara Heights — Crown",
+      "developer": "Pavilion Group (JV with CPP Investment Board)",
+      "district": "Damansara Heights",
+      "floors": 50,
+      "height_m": null,
+      "units": null,
+      "tenure": null,
+      "product_type": null,
+      "stage": "completed",
+      "construction_start_year": null,
+      "expected_completion": "2022",
+      "original_completion": null,
+      "price_from_rm": null,
+      "psf_min": 1600,
+      "psf_max": 1900,
+      "notes": "Units 165–166 (sources differ).",
+      "geocode_query": "Pavilion Damansara Heights, Kuala Lumpur",
+      "sources": [
+        {
+          "field": "floors,units,expected_completion",
+          "url": "https://www.propertyguru.com.my/condo/pavilion-damansara-heights-14178",
+          "title": "PropertyGuru — Pavilion Damansara Heights"
+        },
+        {
+          "field": "psf",
+          "url": "https://www.edgeprop.my/condo/pavilion-damansara-heights-53082",
+          "title": "EdgeProp — Pavilion Damansara Heights"
+        }
+      ],
+      "location_precision": "site"
+    },
+    {
+      "slug": "imperial-residences-pavilion-damansara-heights",
+      "name": "Imperial Residences @ Pavilion Damansara Heights",
+      "developer": "Jendela Mayang Sdn Bhd",
+      "district": "Damansara Heights",
+      "floors": null,
+      "height_m": null,
+      "units": 154,
+      "tenure": null,
+      "product_type": null,
+      "stage": null,
+      "construction_start_year": null,
+      "expected_completion": "2028",
+      "original_completion": null,
+      "price_from_rm": null,
+      "psf_min": null,
+      "psf_max": null,
+      "notes": "Completion 2028 per EdgeProp record. Construction stage not confirmed.",
+      "geocode_query": "Pavilion Damansara Heights, Kuala Lumpur",
+      "sources": [
+        {
+          "field": "units,expected_completion",
+          "url": "https://www.edgeprop.my/condo/imperial-residences-pavilion-damansara-heights-54220",
+          "title": "EdgeProp — Imperial Residences @ Pavilion Damansara Heights"
+        }
+      ],
+      "location_precision": "area"
+    },
+    {
+      "slug": "lucentia-residences-bbcc",
+      "name": "Lucentia Residences @ BBCC",
+      "developer": "BBCC Development (EcoWorld, UDA, EPF)",
+      "district": "Bukit Bintang City Centre",
+      "floors": 47,
+      "height_m": null,
+      "units": null,
+      "tenure": "leasehold",
+      "product_type": null,
+      "stage": "completed",
+      "construction_start_year": null,
+      "expected_completion": "2021",
+      "original_completion": null,
+      "price_from_rm": null,
+      "psf_min": 1750,
+      "psf_max": null,
+      "notes": "Two towers, 47 and 35 floors; about 666–700 units (sources differ). 2021 was the target — actual completion year to confirm. RM 1,750 psf is the launch price.",
+      "geocode_query": "Lucentia",
+      "sources": [
+        {
+          "field": "floors,units,tenure,psf,expected_completion",
+          "url": "https://www.propertyguru.com.my/condo/lucentia-residences-9332",
+          "title": "PropertyGuru — Lucentia Residences"
+        }
+      ],
+      "location_precision": "site"
+    },
+    {
+      "slug": "swnk-houze-bbcc",
+      "name": "SWNK Houze @ BBCC",
+      "developer": "BBCC Development",
+      "district": "Bukit Bintang City Centre",
+      "floors": null,
+      "height_m": null,
+      "units": null,
+      "tenure": "leasehold",
+      "product_type": null,
+      "stage": null,
+      "construction_start_year": null,
+      "expected_completion": "2026",
+      "original_completion": null,
+      "price_from_rm": null,
+      "psf_min": null,
+      "psf_max": null,
+      "notes": "Completion 2026 per PropertyGuru launch list. Example listing: RM 1.38M for 818 sq ft (about RM 1,687 psf) — one listing, not a price range.",
+      "geocode_query": "SWNK",
+      "sources": [
+        {
+          "field": "expected_completion,tenure,price",
+          "url": "https://www.propertyguru.com.my/new-property-launch/kuala-lumpur",
+          "title": "PropertyGuru — New property launches, Kuala Lumpur"
+        }
+      ],
+      "location_precision": "site"
+    },
+    {
+      "slug": "bbcc-signature-tower",
+      "name": "BBCC Signature Tower",
+      "developer": "BBCC Development",
+      "district": "Bukit Bintang City Centre",
+      "floors": 88,
+      "height_m": null,
+      "units": null,
+      "tenure": null,
+      "product_type": null,
+      "stage": "under_construction",
+      "construction_start_year": null,
+      "expected_completion": null,
+      "original_completion": null,
+      "price_from_rm": null,
+      "psf_min": null,
+      "psf_max": null,
+      "notes": "Under construction; no completion date found (TBA).",
+      "geocode_query": "Bukit Bintang City Centre, Kuala Lumpur",
+      "sources": [
+        {
+          "field": "floors,stage",
+          "url": "https://www.skyscrapercenter.com/complex/2924",
+          "title": "CTBUH Skyscraper Center — complex 2924"
+        }
+      ],
+      "location_precision": "area"
+    },
+    {
+      "slug": "skylon-residences",
+      "name": "Skylon Residences",
+      "developer": null,
+      "district": "Bukit Ceylon / Changkat Raja Chulan",
+      "floors": null,
+      "height_m": null,
+      "units": null,
+      "tenure": "freehold",
+      "product_type": null,
+      "stage": null,
+      "construction_start_year": null,
+      "expected_completion": "2025",
+      "original_completion": null,
+      "price_from_rm": null,
+      "psf_min": null,
+      "psf_max": null,
+      "notes": "Completion 2025 per one listing — to check. Example listing: RM 1.614M for 1,076 sq ft (about RM 1,500 psf).",
+      "geocode_query": "Skylon Residences, Kuala Lumpur",
+      "sources": [
+        {
+          "field": "expected_completion,tenure,price",
+          "url": "https://www.propertyguru.com.my/property-listing/501410352",
+          "title": "PropertyGuru listing 501410352"
+        }
+      ],
+      "location_precision": "site"
+    },
+    {
+      "slug": "astoria-ceylon",
+      "name": "Astoria Ceylon",
+      "developer": null,
+      "district": "Bukit Ceylon",
+      "floors": null,
+      "height_m": null,
+      "units": null,
+      "tenure": "freehold",
+      "product_type": null,
+      "stage": null,
+      "construction_start_year": null,
+      "expected_completion": "2030",
+      "original_completion": null,
+      "price_from_rm": null,
+      "psf_min": 1265,
+      "psf_max": 1324,
+      "notes": "Completion 2030 per listing.",
+      "geocode_query": "Jalan Ceylon",
+      "sources": [
+        {
+          "field": "expected_completion,tenure,psf",
+          "url": "https://www.propertyguru.com.my/new-property-launch/kuala-lumpur",
+          "title": "PropertyGuru — New property launches, Kuala Lumpur"
+        }
+      ],
+      "location_precision": "area"
+    },
+    {
+      "slug": "clouthaus-residences-klcc",
+      "name": "CloutHaus Residences KLCC",
+      "developer": "TA Global",
+      "district": "KLCC (Jalan P. Ramlee area)",
+      "floors": 66,
+      "height_m": 276,
+      "units": 615,
+      "tenure": null,
+      "product_type": "Serviced residences",
+      "stage": null,
+      "construction_start_year": null,
+      "expected_completion": null,
+      "original_completion": null,
+      "price_from_rm": null,
+      "psf_min": null,
+      "psf_max": null,
+      "notes": "Launched about June 2026. Completion not found. Neighbour: Paradox Hotel, 58 floors.",
+      "geocode_query": "CloutHaus",
+      "sources": [
+        {
+          "field": "floors,height_m,units",
+          "url": "https://www.edgeprop.my/content/1916509",
+          "title": "EdgeProp — CloutHaus Residences"
+        },
+        {
+          "field": "launch",
+          "url": "https://www.edgeprop.sg/",
+          "title": "EdgeProp Singapore — TA Global article, 24 Jul 2026 (exact URL to find)"
+        }
+      ],
+      "location_precision": "site"
+    },
+    {
+      "slug": "armani-hallson-klcc",
+      "name": "Armani Hallson KLCC",
+      "developer": "Armani Group",
+      "district": "KLCC",
+      "floors": null,
+      "height_m": null,
+      "units": null,
+      "tenure": null,
+      "product_type": null,
+      "stage": null,
+      "construction_start_year": null,
+      "expected_completion": null,
+      "original_completion": null,
+      "price_from_rm": null,
+      "psf_min": null,
+      "psf_max": null,
+      "notes": "GDV about RM 3bn. All other details to find.",
+      "geocode_query": "Armani Hallson, Kuala Lumpur",
+      "sources": [
+        {
+          "field": "general",
+          "url": "https://www.starproperty.my/news/the-art-of-sophisticated-living/135585",
+          "title": "StarProperty — The art of sophisticated living"
+        }
+      ],
+      "location_precision": "site"
+    },
+    {
+      "slug": "8-conlay-tower-a",
+      "name": "8 Conlay — Tower A",
+      "developer": null,
+      "district": "KL city centre",
+      "floors": 61,
+      "height_m": 277,
+      "units": null,
+      "tenure": null,
+      "product_type": null,
+      "stage": null,
+      "construction_start_year": null,
+      "expected_completion": "2027",
+      "original_completion": null,
+      "price_from_rm": null,
+      "psf_min": null,
+      "psf_max": null,
+      "notes": "Completion 2027 per CTBUH. Developer to find.",
+      "geocode_query": "8 Conlay, Kuala Lumpur",
+      "sources": [
+        {
+          "field": "floors,height_m,expected_completion",
+          "url": "https://www.skyscrapercenter.com/company/31395",
+          "title": "CTBUH Skyscraper Center — company 31395"
+        }
+      ],
+      "location_precision": "site"
+    },
+    {
+      "slug": "fairmont-kuala-lumpur-tower-1",
+      "name": "Fairmont Kuala Lumpur — Tower 1",
+      "developer": null,
+      "district": "KL city centre",
+      "floors": 78,
+      "height_m": 370,
+      "units": null,
+      "tenure": null,
+      "product_type": "Residential + hotel",
+      "stage": null,
+      "construction_start_year": null,
+      "expected_completion": "2028",
+      "original_completion": null,
+      "price_from_rm": null,
+      "psf_min": null,
+      "psf_max": null,
+      "notes": "Completion 2028 per CTBUH. Developer to find.",
+      "geocode_query": null,
+      "sources": [
+        {
+          "field": "floors,height_m,expected_completion",
+          "url": "https://www.skyscrapercenter.com/company/12002",
+          "title": "CTBUH Skyscraper Center — company 12002"
+        }
+      ],
+      "location_precision": null
+    },
+    {
+      "slug": "embassy-garden-aurum-tower",
+      "name": "Embassy Garden — Aurum Tower",
+      "developer": "Agile Group",
+      "district": "Jalan Ampang area",
+      "floors": null,
+      "height_m": null,
+      "units": null,
+      "tenure": null,
+      "product_type": null,
+      "stage": "under_construction",
+      "construction_start_year": 2019,
+      "expected_completion": "2026",
+      "original_completion": null,
+      "price_from_rm": null,
+      "psf_min": null,
+      "psf_max": null,
+      "notes": "Structurally topped out; construction started 2019; expected 2026 per CTBUH.",
+      "geocode_query": null,
+      "sources": [
+        {
+          "field": "stage,construction_start_year,expected_completion",
+          "url": "https://www.skyscrapercenter.com/building/aurum-tower/39357",
+          "title": "CTBUH Skyscraper Center — Aurum Tower"
+        }
+      ],
+      "location_precision": null
+    },
+    {
+      "slug": "embassy-garden-brion-tower",
+      "name": "Embassy Garden — Brion Tower",
+      "developer": "Agile Group",
+      "district": "Jalan Ampang area",
+      "floors": null,
+      "height_m": null,
+      "units": null,
+      "tenure": null,
+      "product_type": null,
+      "stage": "under_construction",
+      "construction_start_year": 2019,
+      "expected_completion": "2026",
+      "original_completion": null,
+      "price_from_rm": null,
+      "psf_min": null,
+      "psf_max": null,
+      "notes": "Structurally topped out; construction started 2019; expected 2026 per CTBUH (listed with Aurum Tower).",
+      "geocode_query": null,
+      "sources": [
+        {
+          "field": "stage,construction_start_year,expected_completion",
+          "url": "https://www.skyscrapercenter.com/building/aurum-tower/39357",
+          "title": "CTBUH Skyscraper Center — Aurum Tower"
+        }
+      ],
+      "location_precision": null
+    },
+    {
+      "slug": "one-sultan-ismail",
+      "name": "One Sultan Ismail",
+      "developer": "KL Metro Group",
+      "district": "Jalan Sultan Ismail",
+      "floors": 62,
+      "height_m": null,
+      "units": null,
+      "tenure": null,
+      "product_type": "Serviced apartments + hotel",
+      "stage": null,
+      "construction_start_year": null,
+      "expected_completion": null,
+      "original_completion": null,
+      "price_from_rm": null,
+      "psf_min": null,
+      "psf_max": null,
+      "notes": "A March 2026 article says completion 'by December' — the year is not confirmed.",
+      "geocode_query": "Jalan Sultan Ismail, Kuala Lumpur",
+      "sources": [
+        {
+          "field": "floors,expected_completion",
+          "url": "https://www.edgeprop.my/content/1915661",
+          "title": "EdgeProp — One Sultan Ismail (March 2026)"
+        }
+      ],
+      "location_precision": "area"
+    },
+    {
+      "slug": "beverly-group-trx-serviced-apartments",
+      "name": "Beverly Group serviced apartments @ TRX",
+      "developer": "Beverly Group",
+      "district": "Tun Razak Exchange",
+      "floors": null,
+      "height_m": null,
+      "units": null,
+      "tenure": "freehold",
+      "product_type": "Serviced apartments",
+      "stage": "announced",
+      "construction_start_year": null,
+      "expected_completion": null,
+      "original_completion": null,
+      "price_from_rm": null,
+      "psf_min": null,
+      "psf_max": null,
+      "notes": "Announced July 2026, planning stage. GDV about RM 1.1bn.",
+      "geocode_query": "Tun Razak Exchange, Kuala Lumpur",
+      "sources": [
+        {
+          "field": "stage,tenure",
+          "url": "https://theedgemalaysia.com/node/812100",
+          "title": "The Edge Malaysia — Beverly Group TRX (Jul 2026)"
+        }
+      ],
+      "location_precision": "area"
+    },
+    {
+      "slug": "maia-montkiara",
+      "name": "MAIA Mont'Kiara",
+      "developer": "UEM Sunrise",
+      "district": "Mont'Kiara",
+      "floors": null,
+      "height_m": null,
+      "units": null,
+      "tenure": null,
+      "product_type": null,
+      "stage": null,
+      "construction_start_year": null,
+      "expected_completion": null,
+      "original_completion": null,
+      "price_from_rm": null,
+      "psf_min": null,
+      "psf_max": null,
+      "notes": "Launched 10 Nov 2026. GDV RM 1.17bn. Completion to find.",
+      "geocode_query": "MAIA",
+      "sources": [
+        {
+          "field": "general",
+          "url": "https://theedgemalaysia.com/node/825126",
+          "title": "The Edge Malaysia — MAIA Mont'Kiara launch (Nov 2026)"
+        }
+      ],
+      "location_precision": "site"
+    },
+    {
+      "slug": "jewel-by-oxley-klcc",
+      "name": "Jewel by Oxley KLCC",
+      "developer": "Oxley",
+      "district": "KLCC",
+      "floors": 52,
+      "height_m": 220,
+      "units": null,
+      "tenure": null,
+      "product_type": null,
+      "stage": null,
+      "construction_start_year": null,
+      "expected_completion": "2025",
+      "original_completion": null,
+      "price_from_rm": null,
+      "psf_min": null,
+      "psf_max": null,
+      "notes": "Completion 2025 per CTBUH.",
+      "geocode_query": "Oxley",
+      "sources": [
+        {
+          "field": "floors,height_m,expected_completion",
+          "url": "https://www.skyscrapercenter.com/company/17233",
+          "title": "CTBUH Skyscraper Center — company 17233"
+        }
+      ],
+      "location_precision": "site"
+    },
+    {
+      "slug": "so-sofitel-residences-kl",
+      "name": "SO/ Sofitel Residences",
+      "developer": null,
+      "district": "KL city centre",
+      "floors": 84,
+      "height_m": 339,
+      "units": null,
+      "tenure": null,
+      "product_type": null,
+      "stage": null,
+      "construction_start_year": null,
+      "expected_completion": "2025",
+      "original_completion": null,
+      "price_from_rm": null,
+      "psf_min": null,
+      "psf_max": null,
+      "notes": "Completion 2025 per CTBUH. Developer to find.",
+      "geocode_query": null,
+      "sources": [
+        {
+          "field": "floors,height_m,expected_completion",
+          "url": "https://www.skyscrapercenter.com/company/17233",
+          "title": "CTBUH Skyscraper Center — company 17233"
+        }
+      ],
+      "location_precision": null
+    },
+    {
+      "slug": "four-seasons-place-kl",
+      "name": "Four Seasons Place KL",
+      "developer": null,
+      "district": "KLCC",
+      "floors": 75,
+      "height_m": 342.5,
+      "units": null,
+      "tenure": null,
+      "product_type": null,
+      "stage": "completed",
+      "construction_start_year": null,
+      "expected_completion": "2018",
+      "original_completion": null,
+      "price_from_rm": null,
+      "psf_min": null,
+      "psf_max": null,
+      "notes": "Completed 2018. Top non-landed deal of 2025: RM 14.5M (NAPIC via EdgeProp).",
+      "geocode_query": "Four Seasons Place",
+      "sources": [
+        {
+          "field": "transaction",
+          "url": "https://www.edgeprop.sg/",
+          "title": "EdgeProp — Kuala Lumpur's top million-ringgit home transactions of 2025 (exact URL to find)"
+        }
+      ],
+      "location_precision": "site"
+    }
+  ],
+  "landmarks": [
+    {
+      "slug": "merdeka-118",
+      "name": "Merdeka 118",
+      "developer": "PNB",
+      "floors": 118,
+      "height_m": 678.9,
+      "geocode_query": "Merdeka 118",
+      "note": "Context landmark, not a for-sale residential project."
+    }
+  ]
+}
