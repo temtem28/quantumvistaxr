@@ -12,7 +12,8 @@
     "test:sql": "node scripts/test-sql.mjs",
     "seed:geocode": "NODE_USE_ENV_PROXY=1 node scripts/geocode.mjs",
     "seed:build": "node scripts/build-seed.mjs",
-    "smoke": "node scripts/smoke.mjs"
+    "smoke": "node scripts/smoke.mjs",
+    "smoke:location": "node scripts/smoke-location.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.119.2",

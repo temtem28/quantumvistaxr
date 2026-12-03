@@ -3,6 +3,7 @@ import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { loadDataset, type Dataset } from './lib/data';
 import { Home } from './pages/Home';
 import { Admin } from './pages/Admin';
+import { Location } from './pages/Location';
 
 function HomeRoute() {
   const [data, setData] = useState<Dataset | null>(null);
@@ -20,6 +21,7 @@ export default function App() {
     <BrowserRouter>
       <Routes>
         <Route path="/admin/*" element={<Admin />} />
+        <Route path="/location" element={<Location />} />
         <Route path="*" element={<HomeRoute />} />
       </Routes>
     </BrowserRouter>

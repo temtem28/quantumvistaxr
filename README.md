@@ -41,10 +41,10 @@ Never put the Supabase **service role** key in a `VITE_` variable.
 ## Supabase setup
 
 1. Create a project (free tier is enough to start).
-2. SQL editor → run `supabase/migrations/0001_init.sql`, then `supabase/seed.sql` (24 unverified rows + sources).
+2. SQL editor → run `supabase/migrations/0001_init.sql`, `supabase/migrations/0002_location_analysis.sql`, then `supabase/seed.sql` (24 unverified rows + sources).
 3. Authentication → Users → *Add user* with your email and a password. Then in SQL:
    `insert into admins (user_id) select id from auth.users where email = 'you@example.com';`
-4. Authentication → Providers → Email: turn **off** "Allow new users to sign up" so nobody else can create accounts.
+4. Authentication → Providers → Email: keep sign-ups **on** (the location analysis tool needs visitors to create an account with a magic link). Admin access does not depend on this: it requires a row in `admins`, which only you can add. For production, set up a custom SMTP sender (Supabase's built-in email is rate-limited), and add your site URL and `https://YOUR-DOMAIN/location` to Authentication → URL configuration → Redirect URLs.
 5. Put the URL and anon key in `.env.local` (and in Vercel).
 
 `app_settings.show_unverified` (toggle in admin) decides whether the public sees unverified rows (labelled) or only
@@ -52,6 +52,37 @@ verified ones. It is `true` for the preview; switch it off before a public launc
 
 Schema additions to the brief (all nullable/defaulted): `projects.location_precision`, `projects.footprint_source`,
 `projects.updated_at`, plus `admins` and `app_settings` tables, and a format check on completion dates.
+
+## Location analysis (`/location`)
+
+Pick an activity (laundromat, padel, gym, other), a point and a radius (200 m–3 km) in Greater KL. The app counts
+competitors from Google Places and shows schools, malls, stations and condos around the point, on a Google map.
+
+How it works: the browser calls the Supabase Edge Function `location-analysis` with the user's session; the function
+checks the JWT, applies the quota, calls Places API (New) *Text Search* with a minimal field mask
+(`places.id, places.displayName, places.location`, plus `places.rating, places.userRatingCount` only when the user
+ticks "Include ratings"), follows `nextPageToken` (up to 3 pages = 60 results per search term) and returns the
+results with `Cache-Control: no-store`. The Google server key exists only as a Supabase secret.
+
+| Rule | How |
+|---|---|
+| Access | Sign-in required (email magic link). Anon key and expired tokens are refused. |
+| Cost control | Per-user daily limit (`user_quotas.daily_limit`, default 10) + global daily circuit breaker (`GLOBAL_DAILY_LIMIT`, default 300). Failed Google calls are refunded. At most 10 Google requests per analysis (7 for "other"). |
+| Paid accounts later | Raise `daily_limit` / set `plan` in `user_quotas` for a user (SQL or a future billing hook). No code change needed. |
+| Google content | Names, locations and ratings are returned for display only: never written to the DB, localStorage or any cache. Only `place_id` is stored, in `analysis_runs` (a DB constraint rejects anything that does not look like a place ID). |
+| History | `analysis_runs`: settings + place IDs per run, visible and deletable by their owner only. Place IDs can go stale: refresh them with Place Details (ID refresh) if you match them more than ~12 months later. |
+| Input limits | Point must be in Greater KL, radius 200–3000 m, custom term 2–60 characters (sanitised), request body ≤ 2 KB, CORS limited to `ALLOWED_ORIGINS`. |
+
+Setup:
+1. Google Cloud: enable **Places API (New)** and **Maps JavaScript API**. Create two keys: a *server* key (restrict to Places API (New); add IP restrictions if your plan allows) and a *browser* key (restrict to Maps JavaScript API and your HTTP referrers). Add a billing budget alert.
+2. Secrets: `supabase secrets set GOOGLE_PLACES_SERVER_KEY=... ALLOWED_ORIGINS=https://your-app.vercel.app,http://localhost:5173`
+3. Deploy: `supabase functions deploy location-analysis` (keep JWT verification on).
+4. `.env.local` / Vercel: `VITE_GOOGLE_MAPS_JS_KEY` (and optionally `VITE_GOOGLE_MAP_ID`).
+
+Check the current Places pricing before you open it up: ratings fields are billed at a higher tier than id/name/location.
+Tests: `npm test` (function logic with a fake Google, no network) and `npm run test:sql` (quota and access rules).
+`node scripts/smoke-location.mjs` checks the page with mocked backend responses (see the header of that file).
+The real Google calls could not be run from the build environment: the first live test needs your keys.
 
 ## Seed data
 

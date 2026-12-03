@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import type { Dataset } from '../lib/data';
 import { COLORS, STATUS_LABEL, YEAR_MAX, YEAR_MIN, formatCompletion, heightOf, isFlagged, progressOf, statusOf } from '../lib/timeline';
 import { chooseRenderer, createRenderer, type MapRenderer, type TowerFeature } from '../map/renderer';
@@ -116,6 +117,7 @@ export function Home({ data }: { data: Dataset }) {
           Premium KL residences · when each tower is due
           {data.mode === 'demo' && <span className="demo" title="Supabase is not configured; showing bundled seed data">Demo data</span>}
         </span>
+        <Link to="/location" className="navlink">Location analysis →</Link>
       </header>
 
       <main id="stage">
