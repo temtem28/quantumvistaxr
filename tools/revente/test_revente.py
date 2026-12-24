@@ -48,6 +48,13 @@ class Calcul(unittest.TestCase):
         self.assertFalse(ok(p - 0.5))
 
 
+    def test_chine(self):
+        c = R.depuis(CFG, "chine")
+        r = R.calcul(c, 100, 0.1, 0.12, 90, "FR", "eBay", "lot", 7.0)
+        self.assertAlmostEqual(r["achat"], (106 + 15) / 7)
+        self.assertAlmostEqual(r["port"], 410.43 / 7 / 10)
+        self.assertIs(R.depuis(CFG, "malaisie"), CFG)
+
     def test_achat_max(self):
         k = ("FR", "eBay", "lot", 5)
         m = R.achat_max(CFG, 0.3, 0.12, 95, *k)

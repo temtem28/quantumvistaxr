@@ -9,6 +9,7 @@ Python 3, aucune dépendance.
 ```bash
 python3 revente.py calc --poids 0.3 --vente 95                 # prix maximum à payer sur Shopee
 python3 revente.py calc --prix-myr 40 --poids 0.3 --vente 95   # bénéfice et marge
+python3 revente.py calc --origine chine --prix 69 --poids 0.7 --vente 80 --lot 5   # 1688, Taobao, Pinduoduo, en CNY
 python3 revente.py scan                                        # analyse produits.csv -> sortie/rapport.html
 ```
 

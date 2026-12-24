@@ -23,6 +23,15 @@
     {"nom": "EasyParcel", "actif": false, "premier_kg": 0.5, "prix_premier": 108.6, "devise": "MYR", "poids_max_kg": 0.5,
      "source": "Prix « à partir de » dont le poids n'est pas précisé : faire un devis, corriger, puis passer actif à true"}
   ],
+  "origines": {
+    "chine": {
+      "couts": {"livraison_shopee_myr": 10, "emballage_myr": 5, "commission_agent": 0.06, "reserve_retours": 0.05, "taux_secours_myr_par_eur": 7.0},
+      "transport_international": [
+        {"nom": "YunExpress via Superbuy", "actif": true, "premier_kg": 4.0, "prix_premier": 410.43, "devise": "CNY", "poids_max_kg": 4.0,
+         "source": "Seul prix trouvé : 4 kg Chine-France, jadeship.com (juil. 2026). Compté comme minimum pour tout colis plus léger. Refuse les colis déclarés au-dessus de 150 USD."}
+      ]
+    }
+  },
   "lot": {
     "unites": 10,
     "frais_dedouanement_eur": 20,

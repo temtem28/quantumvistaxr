@@ -41,7 +41,7 @@ def transport(cfg, poids, taux):
                 continue
             prix += math.ceil(round(reste / 0.5, 6)) * t["prix_500g_sup"]
         prix *= 1 + t.get("surcharge", 0)
-        offres.append((prix / taux if t["devise"] == "MYR" else prix, t["nom"]))
+        offres.append((prix if t["devise"] == "EUR" else prix / taux, t["nom"]))
     return min(offres) if offres else None
 
 
@@ -49,7 +49,7 @@ def calcul(cfg, prix_myr, poids, droit, vente, pays, plateforme, circuit, taux):
     """Bénéfice net par unité. `vente` = prix total payé par l'acheteur (port et TVA compris), en EUR."""
     p, c, d, lot = cfg["plateformes"][plateforme], cfg["couts"], cfg["douane_ue"], cfg["lot"]
     tva = cfg["pays"][pays]["tva"]
-    achat = (prix_myr + c["livraison_shopee_myr"] + c["emballage_myr"]) / taux
+    achat = (prix_myr * (1 + c.get("commission_agent", 0)) + c["livraison_shopee_myr"] + c["emballage_myr"]) / taux
     n = 1 if circuit == "direct" else lot["unites"]
     tr = transport(cfg, poids * n, taux)
     if tr is None:
@@ -122,13 +122,18 @@ def options(cfg):
 
 # ---------- Sources ----------
 
-def taux_change(cfg):
+def depuis(cfg, origine):
+    """Configuration pour un autre pays d'achat. Les montants locaux (`prix_myr`, etc.) sont alors dans sa devise."""
+    return cfg if origine == "malaisie" else {**cfg, **cfg["origines"][origine]}
+
+
+def taux_change(cfg, devise="MYR"):
     try:
         racine = ET.fromstring(http("https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml", essais=2))
-        return float(next(e.get("rate") for e in racine.iter() if e.get("currency") == "MYR")), None
+        return float(next(e.get("rate") for e in racine.iter() if e.get("currency") == devise)), None
     except Exception as e:
         t = cfg["couts"]["taux_secours_myr_par_eur"]
-        return t, f"Taux BCE indisponible ({e}) : taux de secours {t} MYR/EUR utilisé."
+        return t, f"Taux BCE indisponible ({e}) : taux de secours {t} {devise}/EUR utilisé."
 
 
 class Shopee:
@@ -396,7 +401,10 @@ td{{padding:2px 16px 2px 0}}td+td{{text-align:right;font-variant-numeric:tabular
 
 
 def calc(cfg, a):
-    taux, alerte = taux_change(cfg)
+    cfg, devise = depuis(cfg, a.origine), {"malaisie": "MYR", "chine": "CNY"}[a.origine]
+    if a.lot:
+        cfg = {**cfg, "lot": {**cfg["lot"], "unites": a.lot}}
+    taux, alerte = taux_change(cfg, devise)
     if alerte:
         print("ATTENTION :", alerte, file=sys.stderr)
     for nom, pays, circuit in options(cfg):
@@ -408,7 +416,7 @@ def calc(cfg, a):
             l += f" | vente min {eur(pp) if pp else 'impossible'}"
         if a.vente is not None:
             m = achat_max(cfg, a.poids, a.droit, a.vente, *args)
-            l += f" | achat max {'non rentable' if m is None else f'RM {m}'}"
+            l += f" | achat max {'non rentable' if m is None else f'{m} {devise}'}"
         if a.prix_myr is not None and a.vente is not None:
             r = calcul(cfg, a.prix_myr, a.poids, a.droit, a.vente, *args)
             l += f" | bénéfice {eur(r['net'])} | marge {pct(r['marge_cout'])}" if r else ""
@@ -422,7 +430,9 @@ def main():
     s = sp.add_parser("scan")
     s.add_argument("--sortie", default=ICI / "sortie", type=Path)
     c = sp.add_parser("calc")
-    c.add_argument("--prix-myr", type=float)
+    c.add_argument("--prix", "--prix-myr", dest="prix_myr", type=float, help="en MYR, ou en CNY avec --origine chine")
+    c.add_argument("--origine", choices=["malaisie", "chine"], default="malaisie")
+    c.add_argument("--lot", type=int, help="unités par lot")
     c.add_argument("--poids", type=float, required=True, help="kg")
     c.add_argument("--droit", type=float, default=0.12)
     c.add_argument("--vente", type=float, help="EUR, port et TVA compris")
