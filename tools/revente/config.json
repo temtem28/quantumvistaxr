@@ -1,0 +1,77 @@
+{
+  "objectif": {
+    "marge_min": 0.40,
+    "base_marge": "cout",
+    "benefice_min_eur": 8,
+    "ventes_shopee_min": 20,
+    "note_shopee_min": 4.5,
+    "annonces_comparables_min": 5,
+    "max_produits_par_jour": 20
+  },
+  "couts": {
+    "livraison_shopee_myr": 6,
+    "emballage_myr": 4,
+    "reserve_retours": 0.05,
+    "taux_secours_myr_par_eur": 4.4
+  },
+  "transport_international": [
+    {"nom": "ParcelABC", "actif": true, "premier_kg": 1.0, "prix_premier": 56.46, "devise": "EUR", "poids_max_kg": 1.0,
+     "source": "Devis 1 kg Malaisie-France affiché sur parcelabc.com (déc. 2026), à confirmer"},
+    {"nom": "Pos Malaysia (zone 6)", "actif": true, "premier_kg": 1.0, "prix_premier": 259.5, "prix_500g_sup": 42.0, "devise": "MYR",
+     "surcharge": 0.40, "poids_max_kg": 30,
+     "source": "Table non datée de gundam.my + surcharge carburant de 40 % (mars 2026, révisée chaque semaine), à confirmer"},
+    {"nom": "EasyParcel", "actif": false, "premier_kg": 0.5, "prix_premier": 108.6, "devise": "MYR", "poids_max_kg": 0.5,
+     "source": "Prix « à partir de » dont le poids n'est pas précisé : faire un devis, corriger, puis passer actif à true"}
+  ],
+  "origines": {
+    "chine": {
+      "couts": {"livraison_shopee_myr": 10, "emballage_myr": 5, "commission_agent": 0.06, "reserve_retours": 0.05, "taux_secours_myr_par_eur": 7.0},
+      "transport_international": [
+        {"nom": "YunExpress via Superbuy", "actif": true, "premier_kg": 4.0, "prix_premier": 410.43, "devise": "CNY", "poids_max_kg": 4.0,
+         "source": "Seul prix trouvé : 4 kg Chine-France, jadeship.com (juil. 2026). Compté comme minimum pour tout colis plus léger. Refuse les colis déclarés au-dessus de 150 USD."}
+      ]
+    }
+  },
+  "lot": {
+    "unites": 10,
+    "frais_dedouanement_eur": 20,
+    "livraison_locale_eur": 6,
+    "regime_tva": "reel"
+  },
+  "douane_ue": {
+    "seuil_eur": 150,
+    "forfait_par_categorie_eur": 3,
+    "frais_traitement_eur": 2
+  },
+  "pays": {
+    "FR": {"nom": "France", "tva": 0.20, "ebay": "EBAY_FR", "amazon": "www.amazon.fr"},
+    "DE": {"nom": "Allemagne", "tva": 0.19, "ebay": "EBAY_DE", "amazon": "www.amazon.de"},
+    "IT": {"nom": "Italie", "tva": 0.22, "ebay": "EBAY_IT", "amazon": "www.amazon.it"},
+    "ES": {"nom": "Espagne", "tva": 0.21, "ebay": "EBAY_ES", "amazon": "www.amazon.es"}
+  },
+  "plateformes": {
+    "eBay": {"commission": 0.136, "fixe_eur": 0.40, "international": 0.013, "change": 0.0325, "circuits": ["direct", "lot"]},
+    "Amazon": {"commission": 0.15, "fixe_eur": 0.30, "international": 0, "change": 0.03, "circuits": ["direct", "lot"]}
+  },
+  "mots_interdits": ["replica", "inspired", "oem", "copy", "1:1", "dupe", "nike", "adidas", "gucci", "louis vuitton", "lv", "chanel",
+    "dior", "rolex", "hermes", "prada", "apple", "samsung", "disney", "pokemon", "lego", "sanrio", "ivory", "python skin",
+    "crocodile", "agarwood", "gaharu", "serum", "cream", "supplement", "vape", "battery", "knife", "preloved", "used"],
+  "niches": [
+    {"nom": "Kebaya", "shopee": "kebaya", "poids_kg": 0.35, "droit": 0.12, "exiger": ["kebaya"],
+     "recherche": {"FR": "kebaya", "DE": "kebaya", "IT": "kebaya", "ES": "kebaya"}},
+    {"nom": "Sarong batik", "shopee": "batik sarong", "poids_kg": 0.35, "droit": 0.12, "exiger": ["batik"],
+     "recherche": {"FR": "sarong batik", "DE": "sarong batik", "IT": "sarong batik", "ES": "sarong batik"}},
+    {"nom": "Batik en soie", "shopee": "batik sutera silk", "poids_kg": 0.3, "droit": 0.08, "exiger": ["batik"],
+     "recherche": {"FR": "batik soie", "DE": "batik seide", "IT": "batik seta", "ES": "batik seda"}},
+    {"nom": "Chemise batik homme", "shopee": "batik shirt men", "poids_kg": 0.3, "droit": 0.12, "exiger": ["batik"],
+     "recherche": {"FR": "chemise batik homme", "DE": "batik hemd herren", "IT": "camicia batik uomo", "ES": "camisa batik hombre"}},
+    {"nom": "Songket", "shopee": "songket", "poids_kg": 0.6, "droit": 0.08, "exiger": ["songket"],
+     "recherche": {"FR": "songket", "DE": "songket", "IT": "songket", "ES": "songket"}},
+    {"nom": "Broche kerongsang", "shopee": "kerongsang brooch", "poids_kg": 0.08, "droit": 0.04, "exiger": ["kerongsang"],
+     "recherche": {"FR": "broche fantaisie strass", "DE": "brosche strass", "IT": "spilla strass", "ES": "broche strass"}},
+    {"nom": "Service nyonya / peranakan", "shopee": "peranakan nyonya porcelain", "poids_kg": 0.9, "droit": 0.12, "exiger": ["nyonya|peranakan"],
+     "recherche": {"FR": "porcelaine peranakan", "DE": "peranakan porzellan", "IT": "porcellana peranakan", "ES": "porcelana peranakan"}},
+    {"nom": "Cerf-volant wau", "shopee": "wau bulan", "poids_kg": 0.5, "droit": 0.047, "exiger": ["wau"],
+     "recherche": {"FR": "wau bulan", "DE": "wau bulan", "IT": "wau bulan", "ES": "wau bulan"}}
+  ]
+}
