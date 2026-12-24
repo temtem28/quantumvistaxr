@@ -12,7 +12,7 @@
     "livraison_shopee_myr": 6,
     "emballage_myr": 4,
     "reserve_retours": 0.05,
-    "taux_secours_myr_par_eur": 4.6
+    "taux_secours_myr_par_eur": 4.4
   },
   "transport_international": [
     {"nom": "ParcelABC", "actif": true, "premier_kg": 1.0, "prix_premier": 56.46, "devise": "EUR", "poids_max_kg": 1.0,
