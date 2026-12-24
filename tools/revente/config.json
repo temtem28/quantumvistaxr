@@ -42,8 +42,7 @@
   },
   "plateformes": {
     "eBay": {"commission": 0.136, "fixe_eur": 0.40, "international": 0.013, "change": 0.0325, "circuits": ["direct", "lot"]},
-    "Amazon": {"commission": 0.15, "fixe_eur": 0.30, "international": 0, "change": 0.03, "circuits": ["direct", "lot"]},
-    "Leboncoin": {"commission": 0.12, "fixe_eur": 0, "international": 0, "change": 0, "circuits": ["lot"], "pays": ["FR"]}
+    "Amazon": {"commission": 0.15, "fixe_eur": 0.30, "international": 0, "change": 0.03, "circuits": ["direct", "lot"]}
   },
   "mots_interdits": ["replica", "inspired", "oem", "copy", "1:1", "dupe", "nike", "adidas", "gucci", "louis vuitton", "lv", "chanel",
     "dior", "rolex", "hermes", "prada", "apple", "samsung", "disney", "pokemon", "lego", "sanrio", "ivory", "python skin",
@@ -61,8 +60,6 @@
      "recherche": {"FR": "songket", "DE": "songket", "IT": "songket", "ES": "songket"}},
     {"nom": "Broche kerongsang", "shopee": "kerongsang brooch", "poids_kg": 0.08, "droit": 0.04, "exiger": ["kerongsang"],
      "recherche": {"FR": "broche fantaisie strass", "DE": "brosche strass", "IT": "spilla strass", "ES": "broche strass"}},
-    {"nom": "Objet en étain", "shopee": "pewter malaysia", "poids_kg": 0.5, "droit": 0.0, "exiger": ["pewter"],
-     "recherche": {"FR": "royal selangor étain", "DE": "royal selangor zinn", "IT": "royal selangor peltro", "ES": "royal selangor peltre"}},
     {"nom": "Service nyonya / peranakan", "shopee": "peranakan nyonya porcelain", "poids_kg": 0.9, "droit": 0.12, "exiger": ["nyonya|peranakan"],
      "recherche": {"FR": "porcelaine peranakan", "DE": "peranakan porzellan", "IT": "porcellana peranakan", "ES": "porcelana peranakan"}},
     {"nom": "Cerf-volant wau", "shopee": "wau bulan", "poids_kg": 0.5, "droit": 0.047, "exiger": ["wau"],

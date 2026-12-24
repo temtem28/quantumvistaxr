@@ -27,7 +27,7 @@ class Calcul(unittest.TestCase):
         self.assertAlmostEqual(R.calcul(CFG, 40, 0.3, 0.12, 240, "FR", "eBay", "direct", 5)["douane"], 24)
 
     def test_lot(self):
-        r = R.calcul(CFG, 40, 0.3, 0.12, 60, "FR", "Leboncoin", "lot", 5.0)
+        r = R.calcul(CFG, 40, 0.3, 0.12, 60, "FR", "eBay", "lot", 5.0)
         port = (259.5 + 4 * 42) * 1.4 / 5 / 10          # 3 kg
         self.assertAlmostEqual(r["port"], port)
         self.assertAlmostEqual(r["douane"], 0.12 * (10 + port) + 2)
@@ -46,6 +46,14 @@ class Calcul(unittest.TestCase):
         ok = lambda v: R.rentable(CFG, R.calcul(CFG, 40, 0.3, 0.12, v, *(k[x] for x in ("pays", "plateforme", "circuit", "taux"))))
         self.assertTrue(ok(p))
         self.assertFalse(ok(p - 0.5))
+
+
+    def test_achat_max(self):
+        k = ("FR", "eBay", "lot", 5)
+        m = R.achat_max(CFG, 0.3, 0.12, 95, *k)
+        self.assertTrue(R.rentable(CFG, R.calcul(CFG, m, 0.3, 0.12, 95, *k)))
+        self.assertFalse(R.rentable(CFG, R.calcul(CFG, m + 1, 0.3, 0.12, 95, *k)))
+        self.assertIsNone(R.achat_max(CFG, 0.3, 0.12, 20, *k))
 
 
 class Filtres(unittest.TestCase):
@@ -107,18 +115,6 @@ class Bout(unittest.TestCase):
         code, f = self.lancer(lambda *a: b'{"errors":[{"message":"Invalid Signature"}]}')
         self.assertEqual(code, 1)
         self.assertIn("Invalid Signature", f["rapport.md"])
-
-    def test_telegram(self):
-        envois = []
-        produit = {"nom": "x" * 90, "lien": "https://s", "prix_myr": 10, "recherche": "x",
-                   "option": R.calcul(CFG, 10, 0.1, 0, 90, "FR", "eBay", "lot", 5)}
-        with mock.patch.dict(os.environ, {"TELEGRAM_BOT_TOKEN": "SECRET", "TELEGRAM_CHAT_ID": "1"}):
-            with mock.patch.object(R, "http", lambda u, d, h: envois.append(json.loads(d)["text"])):
-                self.assertIsNone(R.telegram(CFG, [produit] * 20, [], 50))
-            with mock.patch.object(R, "http", side_effect=RuntimeError("botSECRET refusé")):
-                self.assertNotIn("SECRET", R.telegram(CFG, [], [], 0))
-        self.assertGreater(len(envois), 1)
-        self.assertTrue(all(len(t) <= 4096 for t in envois))
 
     def test_sans_cles(self):
         code, f = self.lancer(None, {"X": "1"})

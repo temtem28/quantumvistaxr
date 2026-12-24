@@ -2,7 +2,7 @@
 """Détecteur de produits Shopee Malaisie à revendre dans l'UE. Bibliothèque standard uniquement.
 
   revente.py scan                       analyse du jour (API Shopee et eBay, plus produits.csv)
-  revente.py calc --prix-myr 40 --poids 0.3 [--vente 60]
+  revente.py calc --poids 0.3 --vente 95 [--prix-myr 40]   prix maximum à payer sur Shopee
 """
 import argparse, base64, csv, datetime as dt, hashlib, html, json, math, os, re, statistics, sys, time
 import urllib.error, urllib.parse, urllib.request
@@ -99,6 +99,18 @@ def prix_plancher(cfg, *args_avant_vente, pays, plateforme, circuit, taux):
         if rentable(cfg, r):
             return demi / 2
     return None
+
+
+def achat_max(cfg, poids, droit, vente, pays, plateforme, circuit, taux):
+    """Prix Shopee maximum (en RM entiers) qui tient encore l'objectif, ou None si même un prix nul ne suffit pas."""
+    ok = lambda rm: (r := calcul(cfg, rm, poids, droit, vente, pays, plateforme, circuit, taux)) and rentable(cfg, r)
+    if not ok(0):
+        return None
+    bas, haut = 0, max(1, int(vente * taux))  # le bénéfice baisse quand le prix d'achat monte
+    while haut - bas > 1:
+        milieu = (bas + haut) // 2
+        bas, haut = (milieu, haut) if ok(milieu) else (bas, milieu)
+    return bas
 
 
 def options(cfg):
@@ -220,7 +232,7 @@ def prix_shopee(n):
 
 
 def evaluer(cfg, produit, marches, taux):
-    """Meilleure option rentable parmi celles dont un prix de marché est connu ; Amazon et Leboncoin : prix plancher."""
+    """Meilleure option rentable parmi celles dont un prix de marché est connu ; Amazon : prix plancher."""
     base = (produit["prix_myr"], produit["poids_kg"], produit["droit"])
     resultats = []
     for nom, pays, circuit in options(cfg):
@@ -302,13 +314,10 @@ def scan(cfg, dossier):
             w.writerow([neutre(r["nom"]), r["lien"], r["niche"], r["prix_myr"], o["pays"], o["circuit"], o["unites"]]
                        + [round(o[k], 2) for k in ("achat", "port", "douane", "frais", "vente", "net")]
                        + [round(o["marge_cout"], 3), round(o["marge_vente"], 3)])
-    echec = telegram(cfg, trouves, alertes, vus)
-    if echec:
-        alertes.append(echec)
     print(f"{len(trouves)} produit(s) retenu(s) sur {vus} analysé(s). Rapport : {dossier / 'rapport.html'}")
     for a in alertes:
         print("ATTENTION :", a, file=sys.stderr)
-    return 1 if echec or (pannes and pannes == len(cfg["niches"])) else 0
+    return 1 if pannes and pannes == len(cfg["niches"]) else 0
 
 
 # ---------- Rapport ----------
@@ -337,8 +346,6 @@ def liens(cfg, r):
     ext = cfg["pays"][pays]["ebay"][-2:].lower()
     l = {"eBay (vendus)": f"https://www.ebay.{ext}/sch/i.html?_nkw={q}&LH_Sold=1&LH_Complete=1",
          "Amazon": f"https://{cfg['pays'][pays]['amazon']}/s?k={q}"}
-    if pays == "FR":
-        l["Leboncoin"] = f"https://www.leboncoin.fr/recherche?text={q}"
     return l
 
 
@@ -388,44 +395,23 @@ td{{padding:2px 16px 2px 0}}td+td{{text-align:right;font-variant-numeric:tabular
 {al}{vide}{''.join(cartes)}</html>"""
 
 
-def telegram(cfg, trouves, alertes, vus):
-    """Envoi privé du résultat du jour. Renvoie une alerte en cas d'échec, sans jamais afficher le jeton."""
-    jeton, chat = os.environ.get("TELEGRAM_BOT_TOKEN"), os.environ.get("TELEGRAM_CHAT_ID")
-    if not (jeton and chat):
-        return None
-    blocs = [f"{len(trouves)} produit(s) à revendre sur {vus} analysé(s)"] + [f"⚠️ {a[:300]}" for a in alertes]
-    for i, r in enumerate(trouves, 1):
-        o = r["option"]
-        blocs.append(f"{i}. {r['nom'][:90]}\nAchat RM {r['prix_myr']:.2f} → vente {eur(o['vente'])} (eBay {o['pays']}, {o['circuit']} ×{o['unites']})\n"
-                     f"Bénéfice {eur(o['net'])}/unité, marge {pct(o['marge_cout'])}\n{r['lien']}\nVentes conclues : {liens(cfg, r)['eBay (vendus)']}")
-    messages = [""]
-    for b in blocs:  # limite Telegram : 4096 caractères
-        if len(messages[-1]) + len(b) > 3800:
-            messages.append("")
-        messages[-1] += b + "\n\n"
-    try:
-        for m in messages:
-            http(f"https://api.telegram.org/bot{jeton}/sendMessage",
-                 json.dumps({"chat_id": chat, "text": m, "disable_web_page_preview": True}).encode(),
-                 {"Content-Type": "application/json"})
-    except RuntimeError as e:
-        return f"Envoi Telegram échoué : {str(e).replace(jeton, '***')}"
-
-
 def calc(cfg, a):
     taux, alerte = taux_change(cfg)
     if alerte:
         print("ATTENTION :", alerte, file=sys.stderr)
-    base = (a.prix_myr, a.poids, a.droit)
-    print(f"{'Plateforme':<11}{'Circuit':<9}{'Prix minimum':>13}" + ("" if not a.vente else f"{'Bénéfice':>12}{'Marge/coût':>12}"))
     for nom, pays, circuit in options(cfg):
         if pays != a.pays:
             continue
-        pp = prix_plancher(cfg, *base, pays=pays, plateforme=nom, circuit=circuit, taux=taux)
-        l = f"{nom:<11}{circuit:<9}{eur(pp) if pp else 'impossible':>13}"
-        if a.vente:
-            r = calcul(cfg, *base, a.vente, pays, nom, circuit, taux)
-            l += f"{eur(r['net']):>12}{pct(r['marge_cout']):>12}" if r else ""
+        args, l = (pays, nom, circuit, taux), f"{nom:<10} {circuit:<7}"
+        if a.prix_myr is not None:
+            pp = prix_plancher(cfg, a.prix_myr, a.poids, a.droit, pays=pays, plateforme=nom, circuit=circuit, taux=taux)
+            l += f" | vente min {eur(pp) if pp else 'impossible'}"
+        if a.vente is not None:
+            m = achat_max(cfg, a.poids, a.droit, a.vente, *args)
+            l += f" | achat max {'non rentable' if m is None else f'RM {m}'}"
+        if a.prix_myr is not None and a.vente is not None:
+            r = calcul(cfg, a.prix_myr, a.poids, a.droit, a.vente, *args)
+            l += f" | bénéfice {eur(r['net'])} | marge {pct(r['marge_cout'])}" if r else ""
         print(l)
 
 
@@ -436,7 +422,7 @@ def main():
     s = sp.add_parser("scan")
     s.add_argument("--sortie", default=ICI / "sortie", type=Path)
     c = sp.add_parser("calc")
-    c.add_argument("--prix-myr", type=float, required=True)
+    c.add_argument("--prix-myr", type=float)
     c.add_argument("--poids", type=float, required=True, help="kg")
     c.add_argument("--droit", type=float, default=0.12)
     c.add_argument("--vente", type=float, help="EUR, port et TVA compris")
