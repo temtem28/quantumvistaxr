@@ -1,0 +1,27 @@
+name: Produits à revendre
+on:
+  schedule:
+    - cron: "17 0 * * *" # 08:17 à Kuala Lumpur
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  scan:
+    # Le planning reste inactif tant que la variable de dépôt REVENTE_ACTIF ne vaut pas « true ».
+    if: github.event_name == 'workflow_dispatch' || vars.REVENTE_ACTIF == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m unittest -b
+        working-directory: tools/revente
+      # Dépôt public : le rapport n'est pas publié ici, il part par Telegram.
+      - run: python3 revente.py scan
+        working-directory: tools/revente
+        env:
+          SHOPEE_APP_ID: ${{ secrets.SHOPEE_APP_ID }}
+          SHOPEE_SECRET: ${{ secrets.SHOPEE_SECRET }}
+          EBAY_CLIENT_ID: ${{ secrets.EBAY_CLIENT_ID }}
+          EBAY_CLIENT_SECRET: ${{ secrets.EBAY_CLIENT_SECRET }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
